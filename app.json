@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/home/home",
+    "pages/contacts/contacts",
+    "pages/graph/graph",
+    "pages/search/search",
+    "pages/contact-detail/contact-detail",
+    "pages/contact-edit/contact-edit",
+    "pages/interaction-edit/interaction-edit"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTitleText": "关系",
+    "navigationBarTextStyle": "black"
+  },
+  "tabBar": {
+    "color": "#999999",
+    "selectedColor": "#1a1a1a",
+    "borderStyle": "white",
+    "list": [
+      { "pagePath": "pages/home/home", "text": "首页" },
+      { "pagePath": "pages/contacts/contacts", "text": "联系人" },
+      { "pagePath": "pages/graph/graph", "text": "关系图" },
+      { "pagePath": "pages/search/search", "text": "搜索" }
+    ]
+  },
+  "cloud": true,
+  "sitemapLocation": "sitemap.json"
+}

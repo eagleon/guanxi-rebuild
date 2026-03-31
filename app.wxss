@@ -1,0 +1,16 @@
+/* app.wxss */
+page {
+  --color-primary: #1a1a1a;
+  --color-secondary: #666666;
+  --color-placeholder: #999999;
+  --color-border: #f0f0f0;
+  --color-bg: #f8f8f8;
+  --color-accent: #2563eb;
+  --color-male: #3b82f6;
+  --color-female: #ec4899;
+  --radius-card: 12rpx;
+  --spacing-page: 32rpx;
+  font-family: -apple-system, 'PingFang SC', sans-serif;
+  color: var(--color-primary);
+  background: var(--color-bg);
+}
