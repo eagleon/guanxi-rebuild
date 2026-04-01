@@ -113,6 +113,11 @@ Page({
     wx.navigateTo({ url: `/pages/contact-edit/contact-edit?id=${this.contactId}` })
   },
 
+  goContact(e) {
+    const { id } = e.currentTarget.dataset
+    if (id) wx.navigateTo({ url: `/pages/contact-detail/contact-detail?id=${id}` })
+  },
+
   addInteraction() {
     wx.navigateTo({ url: `/pages/interaction-edit/interaction-edit?contactId=${this.contactId}` })
   },

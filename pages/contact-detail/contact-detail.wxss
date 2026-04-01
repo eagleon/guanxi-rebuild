@@ -53,12 +53,17 @@
   font-weight: 500;
 }
 
-.row-item {
-  display: flex; justify-content: space-between;
-  padding: 20rpx 0; border-bottom: 1rpx solid var(--color-border);
+/* 信息网格：两列 */
+.info-grid { display: flex; flex-wrap: wrap; }
+.info-item {
+  width: 50%; padding: 20rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+  box-sizing: border-box;
 }
-.row-label { font-size: 28rpx; color: var(--color-secondary); }
-.row-val { font-size: 28rpx; color: var(--color-primary); max-width: 60%; text-align: right; }
+.info-item:nth-child(odd) { padding-right: 16rpx; }
+.info-item-full { width: 100%; }
+.info-label { font-size: 22rpx; color: var(--color-placeholder); display: block; margin-bottom: 6rpx; }
+.info-val { font-size: 30rpx; color: var(--color-primary); font-weight: 500; display: block; }
 
 .photo-grid { display: flex; flex-wrap: wrap; gap: 12rpx; padding: 16rpx 0; }
 .photo-item { width: 200rpx; height: 200rpx; border-radius: var(--radius-card); overflow: hidden; box-shadow: var(--shadow-micro); }
@@ -93,21 +98,19 @@
   text-align: center; font-size: 28rpx; color: var(--color-accent); font-weight: 500;
 }
 
-.sub-title { font-size: 26rpx; color: var(--color-secondary); padding: 16rpx 0 8rpx; display: block; }
-.relation-item {
-  display: flex; align-items: center; gap: 16rpx;
-  padding: 16rpx 0; border-bottom: 1rpx solid var(--color-border);
+/* 家庭关系 chip 布局 */
+.rel-row { padding: 20rpx 0; border-bottom: 1rpx solid var(--color-border); }
+.rel-row-label { font-size: 22rpx; color: var(--color-placeholder); display: block; margin-bottom: 12rpx; }
+.chip-grid { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.chip {
+  flex: 0 0 calc(50% - 6rpx);
+  display: flex; align-items: center; gap: 8rpx;
+  padding: 16rpx 20rpx;
+  border-radius: var(--radius-card);
+  box-sizing: border-box;
 }
-.mini-avatar {
-  width: 64rpx; height: 64rpx; border-radius: 50%; flex-shrink: 0;
-  box-shadow: var(--shadow-micro);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 24rpx; overflow: hidden;
-  background: var(--color-accent-light); color: var(--color-accent);
-}
-.mini-avatar.male { background: var(--color-male-bg); color: var(--color-male); }
-.mini-avatar.female { background: var(--color-female-bg); color: var(--color-female); }
-.mini-avatar image { width: 100%; height: 100%; }
-.relation-name { font-size: 28rpx; flex: 1; }
-.relation-gender { font-size: 28rpx; }
-.relation-order { font-size: 24rpx; color: var(--color-placeholder); }
+.chip-male { background: var(--color-male-bg); }
+.chip-female { background: var(--color-female-bg); }
+.chip-neutral { background: var(--color-accent-light); }
+.chip-gender { font-size: 22rpx; color: var(--color-placeholder); flex-shrink: 0; }
+.chip-text { font-size: 28rpx; color: var(--color-primary); font-weight: 500; }

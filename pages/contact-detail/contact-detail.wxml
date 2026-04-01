@@ -23,17 +23,23 @@
   <!-- 基本信息 -->
   <view class="section">
     <view class="section-title">基本信息</view>
-    <view class="row-item" wx:if="{{contact.birthdayDisplay}}">
-      <text class="row-label">生日</text>
-      <text class="row-val">{{contact.birthdayDisplay}}</text>
-    </view>
-    <view wx:for="{{contact.important_dates}}" wx:key="index" class="row-item">
-      <text class="row-label">{{item.label}}</text>
-      <text class="row-val">{{item.display}}</text>
-    </view>
-    <view wx:for="{{contact.notes}}" wx:key="key" class="row-item">
-      <text class="row-label">{{item.key}}</text>
-      <text class="row-val">{{item.value}}</text>
+    <view class="info-grid">
+      <view class="info-item" wx:if="{{contact.birthdayDisplay}}">
+        <text class="info-label">生日</text>
+        <text class="info-val">{{contact.birthdayDisplay}}</text>
+      </view>
+      <view class="info-item" wx:if="{{contact.gender}}">
+        <text class="info-label">性别</text>
+        <text class="info-val">{{contact.gender === 'male' ? '男' : contact.gender === 'female' ? '女' : '未知'}}</text>
+      </view>
+      <view wx:for="{{contact.important_dates}}" wx:key="index" class="info-item">
+        <text class="info-label">{{item.label}}</text>
+        <text class="info-val">{{item.display}}</text>
+      </view>
+      <view wx:for="{{contact.notes}}" wx:key="key" class="info-item info-item-full">
+        <text class="info-label">{{item.key}}</text>
+        <text class="info-val">{{item.value}}</text>
+      </view>
     </view>
   </view>
 
@@ -60,40 +66,39 @@
   <view class="section" wx:if="{{parents.length || siblings.length || descendants.length}}">
     <view class="section-title">家庭关系</view>
 
-    <view wx:if="{{parents.length}}">
-      <text class="sub-title">父母</text>
-      <view wx:for="{{parents}}" wx:key="_id" class="relation-item">
-        <view class="mini-avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
-          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
-          <text wx:else>{{item.avatarInitial}}</text>
+    <view wx:if="{{parents.length}}" class="rel-row">
+      <text class="rel-row-label">父母</text>
+      <view class="chip-grid">
+        <view wx:for="{{parents}}" wx:key="_id"
+              class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : 'chip-neutral'}}"
+              bindtap="goContact" data-id="{{item._id}}">
+          <text class="chip-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
+          <text class="chip-text">{{item.name}}</text>
         </view>
-        <text class="relation-name">{{item.name}}</text>
-        <text class="relation-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
       </view>
     </view>
 
-    <view wx:if="{{siblings.length}}">
-      <text class="sub-title">兄弟姐妹</text>
-      <view wx:for="{{siblings}}" wx:key="_id" class="relation-item">
-        <view class="mini-avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
-          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
-          <text wx:else>{{item.avatarInitial}}</text>
+    <view wx:if="{{siblings.length}}" class="rel-row">
+      <text class="rel-row-label">兄弟姐妹</text>
+      <view class="chip-grid">
+        <view wx:for="{{siblings}}" wx:key="_id"
+              class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : 'chip-neutral'}}"
+              bindtap="goContact" data-id="{{item._id}}">
+          <text class="chip-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
+          <text class="chip-text">{{item.name}}</text>
         </view>
-        <text class="relation-name">{{item.name}}</text>
-        <text class="relation-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
-        <text class="relation-order" wx:if="{{item.birth_order}}">排行第{{item.birth_order}}</text>
       </view>
     </view>
 
-    <view wx:if="{{descendants.length}}">
-      <text class="sub-title">后代</text>
-      <view wx:for="{{descendants}}" wx:key="_id" class="relation-item" style="padding-left: {{item.depth * 32}}rpx">
-        <view class="mini-avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
-          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
-          <text wx:else>{{item.avatarInitial}}</text>
+    <view wx:if="{{descendants.length}}" class="rel-row">
+      <text class="rel-row-label">后代</text>
+      <view class="chip-grid">
+        <view wx:for="{{descendants}}" wx:key="_id"
+              class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : 'chip-neutral'}}"
+              bindtap="goContact" data-id="{{item._id}}">
+          <text class="chip-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
+          <text class="chip-text">{{item.name}}</text>
         </view>
-        <text class="relation-name">{{item.name}}</text>
-        <text class="relation-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
       </view>
     </view>
   </view>
