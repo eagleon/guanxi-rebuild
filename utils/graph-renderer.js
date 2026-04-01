@@ -80,9 +80,9 @@ function flattenTree(root) {
  * 在 Canvas 上绘制树形图
  */
 function draw(ctx, root, options) {
-  const { scale = 1, offsetX = 0, offsetY = 60, r = NODE_RADIUS } = options
+  const { scale = 1, offsetX = 0, offsetY = 60, r = NODE_RADIUS, canvasWidth = 9999, canvasHeight = 9999 } = options
   const nodes = flattenTree(root)
-  ctx.clearRect(0, 0, 9999, 9999)
+  ctx.clearRect(0, 0, canvasWidth, canvasHeight)
 
   // 画连线
   ctx.strokeStyle = '#e0e0e0'

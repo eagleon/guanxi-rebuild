@@ -12,7 +12,7 @@
 
   <!-- 节点简卡 -->
   <view wx:if="{{showCard}}" class="card-mask" bindtap="closeCard">
-    <view class="card" catchtap="">
+    <view class="card" catchtap="noop">
       <view class="card-avatar {{selectedContact.gender === 'male' ? 'male' : selectedContact.gender === 'female' ? 'female' : ''}}">
         <text>{{selectedContact.nameInitial}}</text>
       </view>

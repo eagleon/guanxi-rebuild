@@ -19,6 +19,7 @@ Page({
   _lastDistance: 0,
   _lastX: 0,
   _lastY: 0,
+  _isPinching: false,
 
   async onLoad() {
     try {
@@ -34,11 +35,18 @@ Page({
     setTimeout(() => this.initCanvas(), 100)
   },
 
+  onReady() {
+    if (!this._canvas) {
+      this.initCanvas()
+    }
+  },
+
   initCanvas() {
     const query = wx.createSelectorQuery()
     query.select('#graph-canvas')
       .fields({ node: true, size: true })
       .exec(res => {
+        if (this._canvas) return  // 防止重复初始化
         if (!res[0]) return
         const canvas = res[0].node
         const ctx = canvas.getContext('2d')
@@ -61,7 +69,9 @@ Page({
       scale: this._scale,
       offsetX: this._offsetX,
       offsetY: this._offsetY,
-      r: 36
+      r: 36,
+      canvasWidth: this._canvas.width,
+      canvasHeight: this._canvas.height
     })
   },
 
@@ -70,9 +80,11 @@ Page({
       const dx = e.touches[0].clientX - e.touches[1].clientX
       const dy = e.touches[0].clientY - e.touches[1].clientY
       this._lastDistance = Math.sqrt(dx * dx + dy * dy)
+      this._isPinching = true
     } else {
       this._lastX = e.touches[0].clientX
       this._lastY = e.touches[0].clientY
+      this._lastDistance = 0
     }
   },
 
@@ -98,7 +110,10 @@ Page({
   },
 
   onTouchEnd(e) {
-    if (e.changedTouches.length === 1) {
+    if (e.touches.length === 0) {
+      this._isPinching = false
+    }
+    if (!this._isPinching && e.changedTouches.length === 1) {
       const tx = e.changedTouches[0].clientX
       const ty = e.changedTouches[0].clientY
       if (Math.abs(tx - this._lastX) < 10 && Math.abs(ty - this._lastY) < 10) {
@@ -133,8 +148,11 @@ Page({
   },
 
   goDetail() {
+    if (!this.data.selectedContact) return
     const id = this.data.selectedContact._id
     this.setData({ showCard: false })
     wx.navigateTo({ url: `/pages/contact-detail/contact-detail?id=${id}` })
-  }
+  },
+
+  noop() {}
 })
