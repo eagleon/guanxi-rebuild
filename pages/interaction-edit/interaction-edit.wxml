@@ -1,1 +1,24 @@
-<view>添加互动记录</view>
+<!-- pages/interaction-edit/interaction-edit.wxml -->
+<view class="page">
+  <view class="section">
+    <view class="field">
+      <text class="label">日期</text>
+      <picker mode="date" value="{{happenedAt}}" bindchange="onDateChange">
+        <view class="picker-val">{{happenedAt}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">内容</text>
+      <textarea
+        class="textarea"
+        placeholder="记录这次互动的内容…"
+        value="{{content}}"
+        bindinput="onContentInput"
+        auto-height
+      />
+    </view>
+  </view>
+  <view class="save-btn {{saving ? 'disabled' : ''}}" bindtap="save">
+    {{saving ? '保存中…' : '保存'}}
+  </view>
+</view>

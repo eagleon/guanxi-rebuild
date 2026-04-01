@@ -1,0 +1,13 @@
+/* pages/interaction-edit/interaction-edit.wxss */
+.page { padding: var(--spacing-page); }
+.section { background: #fff; border-radius: var(--radius-card); padding: 0 var(--spacing-page); }
+.field { padding: 24rpx 0; border-bottom: 1rpx solid var(--color-border); }
+.label { font-size: 26rpx; color: var(--color-secondary); display: block; margin-bottom: 12rpx; }
+.picker-val { font-size: 32rpx; }
+.textarea { font-size: 32rpx; width: 100%; min-height: 200rpx; }
+.save-btn {
+  margin-top: 40rpx; padding: 32rpx; background: var(--color-accent);
+  color: #fff; border-radius: var(--radius-card); text-align: center;
+  font-size: 32rpx; font-weight: 600;
+}
+.save-btn.disabled { opacity: 0.6; }

@@ -1,1 +1,4 @@
-{ "navigationBarTitleText": "添加互动记录" }
+{
+  "navigationBarTitleText": "添加互动记录",
+  "usingComponents": {}
+}
