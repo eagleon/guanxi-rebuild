@@ -6,7 +6,7 @@
   <view class="hero">
     <view class="avatar-wrap {{contact.gender === 'male' ? 'male' : contact.gender === 'female' ? 'female' : ''}}" bindtap="previewAvatar">
       <image wx:if="{{contact.avatar}}" src="{{contact.avatar}}" mode="aspectFill" class="avatar-img" />
-      <text wx:else class="avatar-text">{{contact.name.slice(0,1)}}</text>
+      <text wx:else class="avatar-text">{{contact.avatarInitial}}</text>
     </view>
     <text class="hero-name">{{contact.name}}</text>
     <text class="hero-relation">{{contact.relationship}}</text>
@@ -27,7 +27,7 @@
       <text class="row-label">生日</text>
       <text class="row-val">{{contact.birthdayDisplay}}</text>
     </view>
-    <view wx:for="{{contact.important_dates}}" wx:key="label" class="row-item">
+    <view wx:for="{{contact.important_dates}}" wx:key="label" wx:if="{{item.display}}" class="row-item">
       <text class="row-label">{{item.label}}</text>
       <text class="row-val">{{item.display}}</text>
     </view>

@@ -29,6 +29,8 @@ Page({
         interactions.listByContact(this.contactId)
       ])
       const c = cRes.data
+      if (!c) throw new Error('contact not found')
+      c.avatarInitial = c.name ? c.name[0] : '?'
       if (c.birthday && c.birthday.date) {
         c.birthdayDisplay = formatFuzzyDate(c.birthday.date, c.birthday.isLunar)
       }
@@ -42,7 +44,7 @@ Page({
         dateStr: item.happened_at ? (() => {
           const d = new Date(item.happened_at)
           return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
-        })() : ''
+        })() : '日期未知'
       }))
 
       this.setData({
@@ -104,13 +106,22 @@ Page({
   async longPressPhoto(e) {
     const { index } = e.currentTarget.dataset
     const photos = [...(this.data.contact.photos || [])]
-    const res = await wx.showActionSheet({ itemList: ['设为主头像', '删除'] })
-    if (res.tapIndex === 0) {
-      await contacts.update(this.contactId, { avatar: photos[index] })
-    } else if (res.tapIndex === 1) {
-      photos.splice(index, 1)
-      await contacts.update(this.contactId, { photos })
+    let res
+    try {
+      res = await wx.showActionSheet({ itemList: ['设为主头像', '删除'] })
+    } catch (err) {
+      return  // 用户取消
     }
-    await this.loadData()
-  }
+    try {
+      if (res.tapIndex === 0) {
+        await contacts.update(this.contactId, { avatar: photos[index] })
+      } else if (res.tapIndex === 1) {
+        photos.splice(index, 1)
+        await contacts.update(this.contactId, { photos })
+      }
+      await this.loadData()
+    } catch (err) {
+      wx.showToast({ title: '操作失败', icon: 'none' })
+    }
+  },
 })
