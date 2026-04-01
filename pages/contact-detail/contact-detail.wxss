@@ -6,7 +6,7 @@
 .hero {
   display: flex; flex-direction: column; align-items: center;
   padding: 80rpx var(--spacing-page) 48rpx;
-  background: linear-gradient(160deg, #6366f1 0%, #4f46e5 100%);
+  background: linear-gradient(160deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
   position: relative;
 }
 .avatar-wrap {
@@ -105,8 +105,8 @@
   font-size: 24rpx; overflow: hidden;
   background: var(--color-accent-light); color: var(--color-accent);
 }
-.mini-avatar.male { background: #eff6ff; color: var(--color-male); }
-.mini-avatar.female { background: #fff1f2; color: var(--color-female); }
+.mini-avatar.male { background: var(--color-male-bg); color: var(--color-male); }
+.mini-avatar.female { background: var(--color-female-bg); color: var(--color-female); }
 .mini-avatar image { width: 100%; height: 100%; }
 .relation-name { font-size: 28rpx; flex: 1; }
 .relation-gender { font-size: 28rpx; }

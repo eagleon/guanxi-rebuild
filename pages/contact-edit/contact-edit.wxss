@@ -18,7 +18,7 @@
 .field.row { display: flex; align-items: center; gap: 16rpx; }
 .label { font-size: 28rpx; color: var(--color-secondary); margin-bottom: 8rpx; display: block; }
 .label.flex { flex: 1; }
-.required { color: #ef4444; }
+.required { color: var(--color-danger); }
 .input { font-size: 32rpx; color: var(--color-primary); width: 100%; }
 .input.flex { flex: 1; }
 .picker-val { font-size: 32rpx; color: var(--color-primary); padding: 8rpx 0; }
@@ -36,7 +36,7 @@
   padding: 12rpx 28rpx; background: var(--color-accent); color: #fff;
   border-radius: 8rpx; font-size: 26rpx; flex-shrink: 0;
 }
-.btn-sm.danger { background: #ef4444; }
+.btn-sm.danger { background: var(--color-danger); }
 
 .btn-outline {
   margin: 16rpx 0; padding: 20rpx;
@@ -52,7 +52,7 @@
 .save-btn {
   margin: 48rpx var(--spacing-page) 32rpx;
   padding: 32rpx;
-  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
   color: #fff;
   border-radius: var(--radius-card);
   text-align: center;

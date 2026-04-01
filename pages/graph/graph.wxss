@@ -24,8 +24,8 @@
   font-size: 40rpx; font-weight: 700; flex-shrink: 0;
   background: var(--color-accent-light); color: var(--color-accent);
 }
-.card-avatar.male { background: #eff6ff; color: var(--color-male); }
-.card-avatar.female { background: #fff1f2; color: var(--color-female); }
+.card-avatar.male { background: var(--color-male-bg); color: var(--color-male); }
+.card-avatar.female { background: var(--color-female-bg); color: var(--color-female); }
 .card-info { flex: 1; }
 .card-name { font-size: 34rpx; font-weight: 700; display: block; }
 .card-relation { font-size: 26rpx; color: var(--color-secondary); margin-top: 4rpx; display: block; }
