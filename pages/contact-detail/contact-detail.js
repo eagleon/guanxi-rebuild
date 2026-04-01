@@ -7,9 +7,11 @@ Page({
     contact: null,
     interactionList: [],
     parents: [],
+    spouses: [],
     siblings: [],
     descendants: [],
     relationships: [],
+    educationList: [],
     loading: true
   },
 
@@ -41,7 +43,24 @@ Page({
       c.important_dates = (c.important_dates || [])
         .map(d => ({ ...d, display: formatFuzzyDate(d.date, d.isLunar) }))
         .filter(d => d.display)
-      c.notes = c.notes || []
+
+      // bio / notes 兼容处理
+      let notesText = ''
+      if (typeof c.bio === 'string') {
+        notesText = c.bio
+      } else if (Array.isArray(c.notes)) {
+        notesText = c.notes.map(n => n.key + '：' + n.value).join('\n')
+      }
+
+      // 教育经历格式化
+      const educationList = (c.education || []).map(edu => {
+        const parts = []
+        if (edu.degree) parts.push(edu.degree)
+        const yearFrom = edu.year_start || ''
+        const yearTo = edu.year_end || '至今'
+        if (yearFrom) parts.push(`${yearFrom}–${yearTo}`)
+        return { ...edu, meta: parts.join(' · ') }
+      })
 
       // 预处理互动记录日期，WXML 不支持直接调用 Page 方法
       const processedInteractions = (iRes.data || []).map(item => ({
@@ -63,6 +82,21 @@ Page({
       )
       const parentDetails = await Promise.all(parentIds.map(id => contacts.get(id)))
       const parents = parentDetails
+        .map(r => r.data)
+        .filter(Boolean)
+        .map(p => ({ ...p, avatarInitial: p.name ? p.name[0] : '?' }))
+
+      // 找出配偶关系
+      const SPOUSE_LABELS = ['配偶', '妻子', '丈夫', '伴侣']
+      const spouseRels = rels.filter(r =>
+        (r.from_id === this.contactId && SPOUSE_LABELS.includes(r.label)) ||
+        (r.to_id === this.contactId && SPOUSE_LABELS.includes(r.label))
+      )
+      const spouseIds = spouseRels.map(r =>
+        r.from_id === this.contactId ? r.to_id : r.from_id
+      )
+      const spouseDetails = await Promise.all(spouseIds.map(id => contacts.get(id)))
+      const spouses = spouseDetails
         .map(r => r.data)
         .filter(Boolean)
         .map(p => ({ ...p, avatarInitial: p.name ? p.name[0] : '?' }))
@@ -94,12 +128,14 @@ Page({
       const otherRels = rels.filter(r => !PARENT_LABELS.includes(r.label))
 
       this.setData({
-        contact: c,
+        contact: { ...c, notesText },
         interactionList: processedInteractions,
         parents,
+        spouses,
         siblings,
         descendants,
         relationships: otherRels,
+        educationList,
         loading: false
       })
     } catch (e) {
