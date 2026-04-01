@@ -6,6 +6,9 @@ Page({
   data: {
     contact: null,
     interactionList: [],
+    parents: [],
+    siblings: [],
+    descendants: [],
     loading: true
   },
 
