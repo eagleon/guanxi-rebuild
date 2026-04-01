@@ -17,7 +17,7 @@ Page({
   async loadContacts() {
     this.setData({ loading: true })
     const res = await contacts.list()
-    this.setData({ list: res.data, loading: false })
+    this.setData({ list: res.data || [], loading: false })
   },
 
   goCreate() {
