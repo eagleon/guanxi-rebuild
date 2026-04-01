@@ -27,22 +27,27 @@ Page({
   async onLoad(options) {
     if (options.id) {
       this.setData({ isEdit: true, contactId: options.id })
-      const res = await contacts.get(options.id)
-      const c = res.data
-      this.setData({
-        form: {
-          name: c.name || '',
-          gender: c.gender || 'unknown',
-          relationship: c.relationship || '',
-          tags: c.tags || [],
-          notes: c.notes || [],
-          birthday: c.birthday || { date: '', isLunar: false },
-          important_dates: c.important_dates || [],
-          care_interval_days: c.care_interval_days !== undefined ? c.care_interval_days : null,
-          birth_order: c.birth_order || null
-        }
-      })
-      wx.setNavigationBarTitle({ title: '编辑联系人' })
+      try {
+        const res = await contacts.get(options.id)
+        const c = res.data
+        this.setData({
+          form: {
+            name: c.name || '',
+            gender: c.gender || 'unknown',
+            relationship: c.relationship || '',
+            tags: c.tags || [],
+            notes: c.notes || [],
+            birthday: c.birthday || { date: '', isLunar: false },
+            important_dates: c.important_dates || [],
+            care_interval_days: c.care_interval_days !== undefined ? c.care_interval_days : null,
+            birth_order: c.birth_order || null
+          }
+        })
+        wx.setNavigationBarTitle({ title: '编辑联系人' })
+      } catch (e) {
+        wx.showToast({ title: '加载失败', icon: 'none' })
+        wx.navigateBack()
+      }
     } else {
       wx.setNavigationBarTitle({ title: '新建联系人' })
     }
@@ -50,7 +55,11 @@ Page({
 
   onInput(e) {
     const field = e.currentTarget.dataset.field
-    this.setData({ [`form.${field}`]: e.detail.value })
+    let value = e.detail.value
+    if (field === 'birth_order') {
+      value = value ? parseInt(value, 10) : null
+    }
+    this.setData({ [`form.${field}`]: value })
   },
 
   onGenderChange(e) {
