@@ -1,1 +1,100 @@
-<view>新建联系人</view>
+<!-- pages/contact-edit/contact-edit.wxml -->
+<scroll-view scroll-y class="page">
+  <!-- 姓名（必填）-->
+  <view class="section">
+    <view class="section-title">基本信息</view>
+    <view class="field">
+      <text class="label">姓名 <text class="required">*</text></text>
+      <input class="input" placeholder="请输入姓名" value="{{form.name}}" data-field="name" bindinput="onInput" />
+    </view>
+    <view class="field">
+      <text class="label">性别</text>
+      <picker range="{{genderOptions}}" bindchange="onGenderChange">
+        <view class="picker-val">{{genderOptions[genderValues.indexOf(form.gender)]}}</view>
+      </picker>
+    </view>
+    <view class="field">
+      <text class="label">与我的关系</text>
+      <input class="input" placeholder="如：大学最好的朋友" value="{{form.relationship}}" data-field="relationship" bindinput="onInput" />
+    </view>
+    <view class="field">
+      <text class="label">排行（兄弟姐妹中，1=最大）</text>
+      <input class="input" type="number" placeholder="留空表示未设置" value="{{form.birth_order}}" data-field="birth_order" bindinput="onInput" />
+    </view>
+  </view>
+
+  <!-- 标签 -->
+  <view class="section">
+    <view class="section-title">标签</view>
+    <view class="tags">
+      <view wx:for="{{form.tags}}" wx:key="*this" class="tag">
+        <text>{{item}}</text>
+        <text class="tag-remove" data-index="{{index}}" bindtap="removeTag">×</text>
+      </view>
+    </view>
+    <view class="field row">
+      <input class="input flex" placeholder="输入标签后点添加" value="{{tagInput}}" bindinput="onTagInput" />
+      <view class="btn-sm" bindtap="addTag">添加</view>
+    </view>
+  </view>
+
+  <!-- 生日 -->
+  <view class="section">
+    <view class="section-title">生日</view>
+    <view class="field">
+      <text class="label">日期（YYYY-MM-DD，00 为未知位）</text>
+      <input class="input" placeholder="如 1990-06-00 或 0000-06-15" value="{{form.birthday.date}}" bindinput="onBirthdayDateInput" />
+    </view>
+    <view class="field row">
+      <text class="label flex">农历</text>
+      <switch checked="{{form.birthday.isLunar}}" bindchange="onBirthdayLunarChange" />
+    </view>
+  </view>
+
+  <!-- 重要日期 -->
+  <view class="section">
+    <view class="section-title">重要日期</view>
+    <view wx:for="{{form.important_dates}}" wx:key="index" class="important-date">
+      <view class="field">
+        <input class="input" placeholder="日期名称（如：结婚纪念日）" value="{{item.label}}" data-index="{{index}}" data-field="label" bindinput="onImportantDateChange" />
+      </view>
+      <view class="field">
+        <input class="input" placeholder="YYYY-MM-DD" value="{{item.date}}" data-index="{{index}}" data-field="date" bindinput="onImportantDateChange" />
+      </view>
+      <view class="field row">
+        <text class="label flex">农历</text>
+        <switch checked="{{item.isLunar}}" data-index="{{index}}" data-field="isLunar" bindchange="onImportantDateChange" />
+        <view class="btn-sm danger" data-index="{{index}}" bindtap="removeImportantDate">删除</view>
+      </view>
+    </view>
+    <view class="btn-outline" bindtap="addImportantDate">＋ 添加重要日期</view>
+  </view>
+
+  <!-- 自定义备注 -->
+  <view class="section">
+    <view class="section-title">备注</view>
+    <view wx:for="{{form.notes}}" wx:key="index" class="note-row">
+      <input class="input flex" placeholder="项目名" value="{{item.key}}" data-index="{{index}}" data-field="key" bindinput="onNoteChange" />
+      <input class="input flex" placeholder="内容" value="{{item.value}}" data-index="{{index}}" data-field="value" bindinput="onNoteChange" />
+      <text class="remove" data-index="{{index}}" bindtap="removeNote">×</text>
+    </view>
+    <view class="btn-outline" bindtap="addNote">＋ 添加备注</view>
+  </view>
+
+  <!-- 关系养护 -->
+  <view class="section">
+    <view class="section-title">关系养护</view>
+    <view class="field">
+      <text class="label">联系提醒间隔</text>
+      <picker range="{{careOptions}}" bindchange="onCareChange">
+        <view class="picker-val">
+          {{careOptions[careValues.indexOf(form.care_interval_days)]}}
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <view class="save-btn {{saving ? 'disabled' : ''}}" bindtap="save">
+    {{saving ? '保存中…' : '保存'}}
+  </view>
+</scroll-view>
