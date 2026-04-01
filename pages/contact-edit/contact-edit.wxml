@@ -7,10 +7,13 @@
       <text class="label">姓名 <text class="required">*</text></text>
       <input class="input" placeholder="请输入姓名" value="{{form.name}}" data-field="name" bindinput="onInput" />
     </view>
-    <view class="field">
-      <text class="label">性别</text>
+    <view class="cell-row">
+      <text class="cell-label">性别</text>
       <picker range="{{genderOptions}}" bindchange="onGenderChange">
-        <view class="picker-val">{{genderOptions[genderValues.indexOf(form.gender)]}}</view>
+        <view class="cell-right">
+          <text class="cell-val">{{genderOptions[genderValues.indexOf(form.gender)]}}</text>
+          <text class="cell-arrow">›</text>
+        </view>
       </picker>
     </view>
     <view class="field">
@@ -41,9 +44,12 @@
   <!-- 生日 -->
   <view class="section">
     <view class="section-title">生日</view>
-    <view class="field row" bindtap="openBirthdayPicker">
-      <text class="label flex" style="margin-bottom:0">生日日期</text>
-      <text class="picker-val {{birthdayDisplay ? '' : 'picker-ph'}}">{{birthdayDisplay || '点击选择'}}</text>
+    <view class="cell-row" bindtap="openBirthdayPicker">
+      <text class="cell-label">生日日期</text>
+      <view class="cell-right">
+        <text class="cell-val {{birthdayDisplay ? '' : 'cell-ph'}}">{{birthdayDisplay || '点击选择'}}</text>
+        <text class="cell-arrow">›</text>
+      </view>
     </view>
   </view>
 
@@ -80,11 +86,12 @@
   <!-- 关系养护 -->
   <view class="section">
     <view class="section-title">关系养护</view>
-    <view class="field">
-      <text class="label">联系提醒间隔</text>
+    <view class="cell-row">
+      <text class="cell-label">联系提醒间隔</text>
       <picker range="{{careOptions}}" bindchange="onCareChange">
-        <view class="picker-val">
-          {{careOptions[careValues.indexOf(form.care_interval_days)]}}
+        <view class="cell-right">
+          <text class="cell-val">{{careOptions[careValues.indexOf(form.care_interval_days)]}}</text>
+          <text class="cell-arrow">›</text>
         </view>
       </picker>
     </view>

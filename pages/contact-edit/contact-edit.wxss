@@ -10,18 +10,27 @@
   overflow: hidden;
 }
 .section-title {
-  font-size: 22rpx; color: var(--color-placeholder);
-  padding: 20rpx 0 8rpx;
-  text-transform: uppercase; letter-spacing: 2rpx;
+  font-size: 24rpx; color: var(--color-placeholder);
+  padding: 24rpx 0 16rpx;
 }
 .field { padding: 20rpx 0; border-bottom: 1rpx solid var(--color-border); }
 .field.row { display: flex; align-items: center; gap: 16rpx; }
-.label { font-size: 28rpx; color: var(--color-secondary); margin-bottom: 8rpx; display: block; }
+.label { font-size: 24rpx; color: var(--color-placeholder); margin-bottom: 10rpx; display: block; }
 .label.flex { flex: 1; }
 .required { color: var(--color-danger); }
 .input { font-size: 32rpx; color: var(--color-primary); width: 100%; }
 .input.flex { flex: 1; }
-.picker-val { font-size: 32rpx; color: var(--color-primary); padding: 8rpx 0; }
+
+/* 横向 cell 行（picker 字段）*/
+.cell-row {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 28rpx 0; border-bottom: 1rpx solid var(--color-border);
+}
+.cell-label { font-size: 30rpx; color: var(--color-primary); flex: 1; }
+.cell-right { display: flex; align-items: center; gap: 8rpx; }
+.cell-val { font-size: 30rpx; color: var(--color-secondary); }
+.cell-ph { color: var(--color-placeholder); }
+.cell-arrow { font-size: 34rpx; color: var(--color-placeholder); line-height: 1; }
 
 .tags { display: flex; flex-wrap: wrap; gap: 12rpx; padding: 12rpx 0; }
 .tag {
@@ -62,7 +71,6 @@
 }
 .save-btn.disabled { opacity: 0.6; box-shadow: none; }
 
-.picker-ph { color: var(--color-placeholder); }
 
 /* 生日选择器底部弹出 */
 .bd-mask {
