@@ -1,0 +1,26 @@
+/* pages/graph/graph.wxss */
+.page { width: 100vw; height: 100vh; position: relative; overflow: hidden; background: var(--color-bg); }
+.loading { display: flex; align-items: center; justify-content: center; height: 100vh; color: var(--color-placeholder); }
+.canvas-wrap { width: 100%; height: 100%; }
+.canvas { width: 100%; height: 100%; }
+.card-mask {
+  position: fixed; bottom: 0; left: 0; right: 0; top: 0;
+  display: flex; align-items: flex-end;
+}
+.card {
+  width: 100%; background: #fff; border-radius: 24rpx 24rpx 0 0;
+  padding: 40rpx var(--spacing-page);
+  display: flex; align-items: center; gap: 24rpx;
+}
+.card-avatar {
+  width: 96rpx; height: 96rpx; border-radius: 50%;
+  border: 4rpx solid var(--color-border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 40rpx; font-weight: 700; flex-shrink: 0;
+}
+.card-avatar.male { border-color: var(--color-male); }
+.card-avatar.female { border-color: var(--color-female); }
+.card-info { flex: 1; }
+.card-name { font-size: 34rpx; font-weight: 700; display: block; }
+.card-relation { font-size: 26rpx; color: var(--color-secondary); margin-top: 4rpx; display: block; }
+.card-btn { font-size: 28rpx; color: var(--color-accent); }

@@ -1,1 +1,26 @@
-<view>关系图</view>
+<!-- pages/graph/graph.wxml -->
+<view class="page">
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+
+  <view wx:else class="canvas-wrap"
+    bindtouchstart="onTouchStart"
+    bindtouchmove="onTouchMove"
+    bindtouchend="onTouchEnd"
+  >
+    <canvas type="2d" id="graph-canvas" class="canvas" />
+  </view>
+
+  <!-- 节点简卡 -->
+  <view wx:if="{{showCard}}" class="card-mask" bindtap="closeCard">
+    <view class="card" catchtap="">
+      <view class="card-avatar {{selectedContact.gender === 'male' ? 'male' : selectedContact.gender === 'female' ? 'female' : ''}}">
+        <text>{{selectedContact.nameInitial}}</text>
+      </view>
+      <view class="card-info">
+        <text class="card-name">{{selectedContact.name}}</text>
+        <text class="card-relation">{{selectedContact.relationship}}</text>
+      </view>
+      <view class="card-btn" bindtap="goDetail">查看详情 ›</view>
+    </view>
+  </view>
+</view>
