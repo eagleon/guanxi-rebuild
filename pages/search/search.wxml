@@ -1,1 +1,40 @@
-<view>搜索</view>
+<!-- pages/search/search.wxml -->
+<view class="page">
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="搜索姓名、标签、备注、互动记录…"
+      value="{{keyword}}"
+      bindinput="onInput"
+      focus
+    />
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">搜索中…</view>
+
+  <scroll-view wx:elif="{{results.length}}" scroll-y class="list">
+    <view
+      wx:for="{{results}}"
+      wx:key="_id"
+      class="item"
+      data-id="{{item._id}}"
+      bindtap="goDetail"
+    >
+      <view class="avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
+        <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
+        <text wx:else>{{item.nameInitial}}</text>
+      </view>
+      <view class="info">
+        <text class="name">{{item.name}}</text>
+        <text class="relation" wx:if="{{item.relationship}}">{{item.relationship}}</text>
+        <view wx:if="{{item._matchedInteractions.length}}" class="snippet">
+          <text wx:for="{{item._matchedInteractions}}" wx:for-item="snip" wx:key="*this" class="snippet-line">「{{snip}}」</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <view wx:elif="{{empty}}" class="empty">未找到匹配的联系人</view>
+
+  <view wx:elif="{{!keyword}}" class="hint">输入关键词开始搜索</view>
+</view>
