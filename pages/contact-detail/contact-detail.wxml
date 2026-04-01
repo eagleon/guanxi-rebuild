@@ -56,6 +56,48 @@
     </view>
   </view>
 
+  <!-- 家庭关系 -->
+  <view class="section" wx:if="{{parents.length || siblings.length || descendants.length}}">
+    <view class="section-title">家庭关系</view>
+
+    <view wx:if="{{parents.length}}">
+      <text class="sub-title">父母</text>
+      <view wx:for="{{parents}}" wx:key="_id" class="relation-item">
+        <view class="mini-avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
+          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.avatarInitial}}</text>
+        </view>
+        <text class="relation-name">{{item.name}}</text>
+        <text class="relation-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{siblings.length}}">
+      <text class="sub-title">兄弟姐妹</text>
+      <view wx:for="{{siblings}}" wx:key="_id" class="relation-item">
+        <view class="mini-avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
+          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.avatarInitial}}</text>
+        </view>
+        <text class="relation-name">{{item.name}}</text>
+        <text class="relation-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
+        <text class="relation-order" wx:if="{{item.birth_order}}">排行第{{item.birth_order}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{descendants.length}}">
+      <text class="sub-title">后代</text>
+      <view wx:for="{{descendants}}" wx:key="index" class="relation-item" style="padding-left: {{item.depth * 32}}rpx">
+        <view class="mini-avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
+          <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.avatarInitial}}</text>
+        </view>
+        <text class="relation-name">{{item.name}}</text>
+        <text class="relation-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
+      </view>
+    </view>
+  </view>
+
   <!-- 互动记录 -->
   <view class="section">
     <view class="section-title">互动记录</view>

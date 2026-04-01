@@ -1,5 +1,5 @@
 // pages/contact-detail/contact-detail.js
-const { contacts, interactions } = require('../../utils/db')
+const { contacts, interactions, relationships } = require('../../utils/db')
 const { formatFuzzyDate } = require('../../utils/date')
 
 Page({
@@ -9,6 +9,7 @@ Page({
     parents: [],
     siblings: [],
     descendants: [],
+    relationships: [],
     loading: true
   },
 
@@ -24,9 +25,11 @@ Page({
   async loadData() {
     this.setData({ loading: true })
     try {
-      const [cRes, iRes] = await Promise.all([
+      const [cRes, iRes, rels, descRes] = await Promise.all([
         contacts.get(this.contactId),
-        interactions.listByContact(this.contactId)
+        interactions.listByContact(this.contactId),
+        relationships.listByContact(this.contactId),
+        wx.cloud.callFunction({ name: 'getDescendants', data: { contactId: this.contactId } })
       ])
       const c = cRes.data
       if (!c) throw new Error('contact not found')
@@ -48,9 +51,53 @@ Page({
         })() : '日期未知'
       }))
 
+      // 找出父母关系（通过 relationships 集合）
+      const PARENT_LABELS = ['父亲', '母亲', '父母']
+      const parentRels = rels.filter(r =>
+        (r.from_id === this.contactId && PARENT_LABELS.includes(r.label)) ||
+        (r.to_id === this.contactId && PARENT_LABELS.includes(r.label))
+      )
+      const parentIds = parentRels.map(r =>
+        r.from_id === this.contactId ? r.to_id : r.from_id
+      )
+      const parentDetails = await Promise.all(parentIds.map(id => contacts.get(id)))
+      const parents = parentDetails
+        .map(r => r.data)
+        .filter(Boolean)
+        .map(p => ({ ...p, avatarInitial: p.name ? p.name[0] : '?' }))
+
+      // 找出兄弟姐妹（同 parent_id）
+      let siblings = []
+      if (c.parent_id) {
+        const sibRes = await contacts.getChildren(c.parent_id)
+        siblings = (sibRes.data || [])
+          .filter(s => s._id !== this.contactId)
+          .map(s => ({ ...s, avatarInitial: s.name ? s.name[0] : '?' }))
+      }
+
+      // 展平后代树（带 depth 信息），并预处理 avatarInitial
+      function flattenDescendants(list) {
+        const result = []
+        for (const node of list) {
+          result.push({ ...node, avatarInitial: node.name ? node.name[0] : '?' })
+          if (node.children && node.children.length) {
+            result.push(...flattenDescendants(node.children))
+          }
+        }
+        return result
+      }
+      const descendants = flattenDescendants((descRes.result && descRes.result.descendants) || [])
+
+      // 非家庭关系（用于"其他关系"区块，本期暂不展示，但存入 data 备用）
+      const otherRels = rels.filter(r => !PARENT_LABELS.includes(r.label))
+
       this.setData({
         contact: c,
         interactionList: processedInteractions,
+        parents,
+        siblings,
+        descendants,
+        relationships: otherRels,
         loading: false
       })
     } catch (e) {
