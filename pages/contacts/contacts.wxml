@@ -1,1 +1,33 @@
-<view>联系人</view>
+<view class="page">
+  <view class="header">
+    <text class="title">联系人</text>
+    <view class="add-btn" bindtap="goCreate">＋</view>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+
+  <view wx:elif="{{list.length === 0}}" class="empty">
+    <text>还没有联系人</text>
+    <view class="empty-btn" bindtap="goCreate">添加第一个</view>
+  </view>
+
+  <scroll-view wx:else scroll-y class="list">
+    <view
+      wx:for="{{list}}"
+      wx:key="_id"
+      class="item"
+      data-id="{{item._id}}"
+      bindtap="goDetail"
+    >
+      <view class="avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
+        <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
+        <text wx:else>{{item.name.slice(0,1)}}</text>
+      </view>
+      <view class="info">
+        <text class="name">{{item.name}}</text>
+        <text class="relation">{{item.relationship}}</text>
+      </view>
+      <view class="arrow">›</view>
+    </view>
+  </scroll-view>
+</view>

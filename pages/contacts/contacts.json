@@ -1,1 +1,4 @@
-{ "navigationBarTitleText": "联系人" }
+{
+  "navigationBarTitleText": "联系人",
+  "usingComponents": {}
+}
