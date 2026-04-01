@@ -30,6 +30,7 @@ Page({
         interactions.listByContact(this.contactId),
         relationships.listByContact(this.contactId),
         wx.cloud.callFunction({ name: 'getDescendants', data: { contactId: this.contactId } })
+          .catch(e => { console.warn('getDescendants failed:', e); return { result: { descendants: [] } } })
       ])
       const c = cRes.data
       if (!c) throw new Error('contact not found')
@@ -102,6 +103,7 @@ Page({
         loading: false
       })
     } catch (e) {
+      console.error('loadData error:', e)
       wx.showToast({ title: '加载失败', icon: 'none' })
       this.setData({ loading: false })
     }
