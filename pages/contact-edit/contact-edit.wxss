@@ -1,12 +1,18 @@
 /* pages/contact-edit/contact-edit.wxss */
-.page { padding-bottom: 60rpx; }
+.page { padding-bottom: 60rpx; background: var(--color-bg); }
 
 .section {
-  background: #fff; margin: 24rpx 0; padding: 0 var(--spacing-page);
+  background: var(--color-surface);
+  margin: 24rpx var(--spacing-page) 0;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 0 var(--spacing-page);
+  overflow: hidden;
 }
 .section-title {
-  font-size: 24rpx; color: var(--color-placeholder);
-  padding: 24rpx 0 16rpx; text-transform: uppercase; letter-spacing: 2rpx;
+  font-size: 22rpx; color: var(--color-placeholder);
+  padding: 20rpx 0 8rpx;
+  text-transform: uppercase; letter-spacing: 2rpx;
 }
 .field { padding: 20rpx 0; border-bottom: 1rpx solid var(--color-border); }
 .field.row { display: flex; align-items: center; gap: 16rpx; }
@@ -20,31 +26,38 @@
 .tags { display: flex; flex-wrap: wrap; gap: 12rpx; padding: 12rpx 0; }
 .tag {
   display: flex; align-items: center; gap: 8rpx;
-  padding: 8rpx 20rpx; background: var(--color-bg);
-  border-radius: 32rpx; font-size: 26rpx;
+  padding: 8rpx 20rpx;
+  background: var(--color-accent-light); color: var(--color-accent);
+  border-radius: 32rpx; font-size: 26rpx; font-weight: 500;
 }
-.tag-remove { color: var(--color-placeholder); }
+.tag-remove { color: var(--color-accent); opacity: 0.6; }
 
 .btn-sm {
   padding: 12rpx 28rpx; background: var(--color-accent); color: #fff;
   border-radius: 8rpx; font-size: 26rpx; flex-shrink: 0;
 }
 .btn-sm.danger { background: #ef4444; }
+
 .btn-outline {
-  margin: 20rpx 0; padding: 20rpx;
-  border: 1rpx solid var(--color-border); border-radius: var(--radius-card);
-  text-align: center; font-size: 28rpx; color: var(--color-accent);
+  margin: 16rpx 0; padding: 20rpx;
+  background: var(--color-accent-light);
+  border-radius: var(--radius-card);
+  text-align: center; font-size: 28rpx; color: var(--color-accent); font-weight: 500;
 }
 
 .note-row { display: flex; align-items: center; gap: 12rpx; padding: 16rpx 0; border-bottom: 1rpx solid var(--color-border); }
 .remove { color: var(--color-placeholder); font-size: 40rpx; padding: 0 8rpx; }
-
 .important-date { border-bottom: 2rpx solid var(--color-bg); margin-bottom: 8rpx; }
 
 .save-btn {
   margin: 48rpx var(--spacing-page) 32rpx;
-  padding: 32rpx; background: var(--color-accent); color: #fff;
-  border-radius: var(--radius-card); text-align: center;
-  font-size: 32rpx; font-weight: 600;
+  padding: 32rpx;
+  background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+  color: #fff;
+  border-radius: var(--radius-card);
+  text-align: center;
+  font-size: 32rpx; font-weight: 700;
+  box-shadow: var(--shadow-elevated);
+  letter-spacing: 2rpx;
 }
-.save-btn.disabled { opacity: 0.6; }
+.save-btn.disabled { opacity: 0.6; box-shadow: none; }
