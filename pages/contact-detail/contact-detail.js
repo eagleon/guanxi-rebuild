@@ -34,9 +34,10 @@ Page({
       if (c.birthday && c.birthday.date) {
         c.birthdayDisplay = formatFuzzyDate(c.birthday.date, c.birthday.isLunar)
       }
-      ;(c.important_dates || []).forEach(d => {
-        d.display = formatFuzzyDate(d.date, d.isLunar)
-      })
+      c.important_dates = (c.important_dates || [])
+        .map(d => ({ ...d, display: formatFuzzyDate(d.date, d.isLunar) }))
+        .filter(d => d.display)
+      c.notes = c.notes || []
 
       // 预处理互动记录日期，WXML 不支持直接调用 Page 方法
       const processedInteractions = (iRes.data || []).map(item => ({
@@ -78,19 +79,26 @@ Page({
   },
 
   async uploadPhotos() {
-    const res = await wx.chooseMedia({
-      count: 9,
-      mediaType: ['image'],
-      sourceType: ['album', 'camera']
-    })
-    const tasks = res.tempFiles.map(f =>
-      wx.cloud.uploadFile({
-        cloudPath: `contacts/${this.contactId}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`,
-        filePath: f.tempFilePath
+    let mediaRes
+    try {
+      mediaRes = await wx.chooseMedia({
+        count: 9,
+        mediaType: ['image'],
+        sourceType: ['album', 'camera']
       })
-    )
+    } catch (err) {
+      return  // 用户取消选择
+    }
+    const tempFiles = mediaRes.tempFiles || []
+    if (!tempFiles.length) return
     wx.showLoading({ title: '上传中…' })
     try {
+      const tasks = tempFiles.map(f =>
+        wx.cloud.uploadFile({
+          cloudPath: `contacts/${this.contactId}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`,
+          filePath: f.tempFilePath
+        })
+      )
       const results = await Promise.all(tasks)
       const newFileIds = results.map(r => r.fileID)
       const current = this.data.contact.photos || []

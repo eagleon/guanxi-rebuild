@@ -27,7 +27,7 @@
       <text class="row-label">生日</text>
       <text class="row-val">{{contact.birthdayDisplay}}</text>
     </view>
-    <view wx:for="{{contact.important_dates}}" wx:key="label" wx:if="{{item.display}}" class="row-item">
+    <view wx:for="{{contact.important_dates}}" wx:key="index" class="row-item">
       <text class="row-label">{{item.label}}</text>
       <text class="row-val">{{item.display}}</text>
     </view>
