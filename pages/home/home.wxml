@@ -1,1 +1,64 @@
-<view>首页</view>
+<!-- pages/home/home.wxml -->
+<scroll-view scroll-y class="page">
+  <view class="header">
+    <text class="title">关系</text>
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+
+  <view wx:else>
+    <!-- 养护提醒 -->
+    <view class="section" wx:if="{{careList.length}}">
+      <view class="section-title">待维护</view>
+      <view
+        wx:for="{{careList}}"
+        wx:key="index"
+        class="care-item"
+      >
+        <view
+          class="avatar-sm {{item.contact.gender === 'male' ? 'male' : item.contact.gender === 'female' ? 'female' : ''}}"
+          data-id="{{item.contact._id}}"
+          bindtap="goDetail"
+        >
+          <image wx:if="{{item.contact.avatar}}" src="{{item.contact.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.contact.nameInitial}}</text>
+        </view>
+        <view class="care-info" data-id="{{item.contact._id}}" bindtap="goDetail">
+          <text class="care-name">{{item.contact.name}}</text>
+          <text class="care-hint">已 {{item.overdueDays + item.contact.care_interval_days}} 天未联系</text>
+        </view>
+        <view class="care-action" data-id="{{item.contact._id}}" bindtap="addInteraction">
+          记录互动
+        </view>
+      </view>
+    </view>
+
+    <!-- 即将到来 -->
+    <view class="section" wx:if="{{upcomingList.length}}">
+      <view class="section-title">即将到来</view>
+      <view
+        wx:for="{{upcomingList}}"
+        wx:key="index"
+        class="upcoming-item"
+        data-id="{{item.contact._id}}"
+        bindtap="goDetail"
+      >
+        <view class="avatar-sm {{item.contact.gender === 'male' ? 'male' : item.contact.gender === 'female' ? 'female' : ''}}">
+          <image wx:if="{{item.contact.avatar}}" src="{{item.contact.avatar}}" mode="aspectFill" />
+          <text wx:else>{{item.contact.nameInitial}}</text>
+        </view>
+        <view class="upcoming-info">
+          <text class="upcoming-name">{{item.contact.name}}</text>
+          <text class="upcoming-label">{{item.label}}</text>
+        </view>
+        <text class="upcoming-days">{{item.daysLeft === 0 ? '今天' : '还有 ' + item.daysLeft + ' 天'}}</text>
+      </view>
+    </view>
+
+    <!-- 全空状态 -->
+    <view class="empty" wx:if="{{!careList.length && !upcomingList.length}}">
+      <text>暂无提醒</text>
+      <text class="empty-hint">在联系人中设置养护提醒或生日，即可在这里看到</text>
+    </view>
+  </view>
+</scroll-view>
