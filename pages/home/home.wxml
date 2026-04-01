@@ -25,7 +25,7 @@
         </view>
         <view class="care-info" data-id="{{item.contact._id}}" bindtap="goDetail">
           <text class="care-name">{{item.contact.name}}</text>
-          <text class="care-hint">已 {{item.overdueDays + item.contact.care_interval_days}} 天未联系</text>
+          <text class="care-hint">{{item.contact.last_interaction_at ? '已 ' + (item.overdueDays + item.contact.care_interval_days) + ' 天未联系' : '从未联系'}}</text>
         </view>
         <view class="care-action" data-id="{{item.contact._id}}" bindtap="addInteraction">
           记录互动
