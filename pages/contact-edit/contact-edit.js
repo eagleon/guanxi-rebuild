@@ -8,10 +8,12 @@ Page({
     contactId: null,
     form: {
       name: '',
+      nickname: '',
       gender: 'unknown',
       relationship: '',
       tags: [],
-      notes: [],
+      bio: '',
+      education: [],
       birthday: { date: '', isLunar: false },
       important_dates: [],
       care_interval_days: null,
@@ -40,10 +42,14 @@ Page({
         this.setData({
           form: {
             name: c.name || '',
+            nickname: c.nickname || '',
             gender: c.gender || 'unknown',
             relationship: c.relationship || '',
             tags: c.tags || [],
-            notes: c.notes || [],
+            bio: typeof c.bio === 'string' ? c.bio
+              : Array.isArray(c.notes) ? c.notes.map(n => n.key + '：' + n.value).join('\n')
+              : '',
+            education: c.education || [],
             birthday: bd,
             important_dates: c.important_dates || [],
             care_interval_days: c.care_interval_days !== undefined ? c.care_interval_days : null,
@@ -100,20 +106,26 @@ Page({
     this.setData({ 'form.tags': tags })
   },
 
-  addNote() {
-    this.setData({ 'form.notes': [...this.data.form.notes, { key: '', value: '' }] })
+  addEducation() {
+    this.setData({
+      'form.education': [...this.data.form.education, { school: '', degree: '', year_start: null, year_end: null }]
+    })
   },
 
-  onNoteChange(e) {
+  onEducationChange(e) {
     const { index, field } = e.currentTarget.dataset
-    this.setData({ [`form.notes[${index}].${field}`]: e.detail.value })
+    let value = e.detail.value
+    if (field === 'year_start' || field === 'year_end') {
+      value = value ? parseInt(value, 10) : null
+    }
+    this.setData({ [`form.education[${index}].${field}`]: value })
   },
 
-  removeNote(e) {
+  removeEducation(e) {
     const idx = e.currentTarget.dataset.index
-    const notes = [...this.data.form.notes]
-    notes.splice(idx, 1)
-    this.setData({ 'form.notes': notes })
+    const education = [...this.data.form.education]
+    education.splice(idx, 1)
+    this.setData({ 'form.education': education })
   },
 
   // 生日滚轮选择器
