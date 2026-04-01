@@ -23,26 +23,26 @@
       {
         "pagePath": "pages/home/home",
         "text": "首页",
-        "iconPath": "assets/icons/home.svg",
-        "selectedIconPath": "assets/icons/home-active.svg"
+        "iconPath": "assets/icons/home.png",
+        "selectedIconPath": "assets/icons/home-active.png"
       },
       {
         "pagePath": "pages/contacts/contacts",
         "text": "联系人",
-        "iconPath": "assets/icons/contacts.svg",
-        "selectedIconPath": "assets/icons/contacts-active.svg"
+        "iconPath": "assets/icons/contacts.png",
+        "selectedIconPath": "assets/icons/contacts-active.png"
       },
       {
         "pagePath": "pages/graph/graph",
         "text": "关系图",
-        "iconPath": "assets/icons/graph.svg",
-        "selectedIconPath": "assets/icons/graph-active.svg"
+        "iconPath": "assets/icons/graph.png",
+        "selectedIconPath": "assets/icons/graph-active.png"
       },
       {
         "pagePath": "pages/search/search",
         "text": "搜索",
-        "iconPath": "assets/icons/search.svg",
-        "selectedIconPath": "assets/icons/search-active.svg"
+        "iconPath": "assets/icons/search.png",
+        "selectedIconPath": "assets/icons/search-active.png"
       }
     ]
   },
