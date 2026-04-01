@@ -61,3 +61,62 @@
   letter-spacing: 2rpx;
 }
 .save-btn.disabled { opacity: 0.6; box-shadow: none; }
+
+.picker-ph { color: var(--color-placeholder); }
+
+/* 生日选择器底部弹出 */
+.bd-mask {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.4);
+  display: flex; align-items: flex-end;
+  z-index: 999;
+}
+.bd-sheet {
+  width: 100%;
+  background: var(--color-surface);
+  border-radius: 32rpx 32rpx 0 0;
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.bd-header {
+  padding: 40rpx 32rpx 0;
+  text-align: center;
+}
+.bd-title { font-size: 34rpx; font-weight: 700; display: block; }
+.bd-subtitle { font-size: 28rpx; color: var(--color-placeholder); display: block; margin-top: 8rpx; }
+
+.bd-picker { height: 440rpx; width: 100%; }
+.bd-item {
+  line-height: 88rpx; text-align: center;
+  font-size: 34rpx; color: var(--color-secondary);
+}
+.bd-indicator {
+  border-top: 1rpx solid var(--color-border);
+  border-bottom: 1rpx solid var(--color-border);
+}
+
+.bd-toggles {
+  margin: 0 32rpx;
+  border-top: 1rpx solid var(--color-border);
+}
+.bd-toggle-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid var(--color-border);
+}
+.bd-toggle-label { font-size: 30rpx; color: var(--color-primary); }
+
+.bd-actions {
+  display: flex; gap: 16rpx;
+  padding: 24rpx 32rpx 32rpx;
+}
+.bd-cancel {
+  flex: 1; text-align: center; padding: 28rpx;
+  background: var(--color-bg); border-radius: 48rpx;
+  font-size: 30rpx; color: var(--color-secondary);
+}
+.bd-confirm {
+  flex: 2; text-align: center; padding: 28rpx;
+  background: var(--color-accent); border-radius: 48rpx;
+  font-size: 30rpx; color: #fff; font-weight: 600;
+}

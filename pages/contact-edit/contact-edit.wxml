@@ -41,13 +41,9 @@
   <!-- 生日 -->
   <view class="section">
     <view class="section-title">生日</view>
-    <view class="field">
-      <text class="label">日期（YYYY-MM-DD，00 为未知位）</text>
-      <input class="input" placeholder="如 1990-06-00 或 0000-06-15" value="{{form.birthday.date}}" bindinput="onBirthdayDateInput" />
-    </view>
-    <view class="field row">
-      <text class="label flex">农历</text>
-      <switch checked="{{form.birthday.isLunar}}" bindchange="onBirthdayLunarChange" />
+    <view class="field row" bindtap="openBirthdayPicker">
+      <text class="label flex" style="margin-bottom:0">生日日期</text>
+      <text class="picker-val {{birthdayDisplay ? '' : 'picker-ph'}}">{{birthdayDisplay || '点击选择'}}</text>
     </view>
   </view>
 
@@ -98,3 +94,43 @@
     {{saving ? '保存中…' : '保存'}}
   </view>
 </scroll-view>
+
+<!-- 生日滚轮选择器（fixed 层，需在 scroll-view 外） -->
+<view wx:if="{{bdPicker.show}}" class="bd-mask" bindtap="closeBirthdayPicker">
+  <view class="bd-sheet" catchtap>
+    <view class="bd-header">
+      <text class="bd-title">选择日期</text>
+      <text class="bd-subtitle">{{bdPicker.displayStr}}</text>
+    </view>
+    <picker-view
+      class="bd-picker"
+      value="{{bdPicker.value}}"
+      bindchange="onBdPickerChange"
+      indicator-class="bd-indicator"
+    >
+      <picker-view-column wx:if="{{bdPicker.hasYear}}">
+        <view wx:for="{{bdYearList}}" wx:key="*this" class="bd-item">{{item}}</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view wx:for="{{bdMonthList}}" wx:key="*this" class="bd-item">{{item}}</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view wx:for="{{bdDayList}}" wx:key="*this" class="bd-item">{{item}}</view>
+      </picker-view-column>
+    </picker-view>
+    <view class="bd-toggles">
+      <view class="bd-toggle-row">
+        <text class="bd-toggle-label">农历</text>
+        <switch checked="{{bdPicker.isLunar}}" bindchange="onBdLunarChange" color="#6366f1" />
+      </view>
+      <view class="bd-toggle-row">
+        <text class="bd-toggle-label">输入年份</text>
+        <switch checked="{{bdPicker.hasYear}}" bindchange="onBdHasYearChange" color="#6366f1" />
+      </view>
+    </view>
+    <view class="bd-actions">
+      <view class="bd-cancel" bindtap="closeBirthdayPicker">取消</view>
+      <view class="bd-confirm" bindtap="confirmBirthday">确定</view>
+    </view>
+  </view>
+</view>
