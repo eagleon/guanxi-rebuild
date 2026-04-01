@@ -15,14 +15,35 @@
     "navigationBarTextStyle": "black"
   },
   "tabBar": {
-    "color": "#999999",
-    "selectedColor": "#1a1a1a",
+    "color": "#a1a1aa",
+    "selectedColor": "#6366f1",
+    "backgroundColor": "#ffffff",
     "borderStyle": "white",
     "list": [
-      { "pagePath": "pages/home/home", "text": "首页" },
-      { "pagePath": "pages/contacts/contacts", "text": "联系人" },
-      { "pagePath": "pages/graph/graph", "text": "关系图" },
-      { "pagePath": "pages/search/search", "text": "搜索" }
+      {
+        "pagePath": "pages/home/home",
+        "text": "首页",
+        "iconPath": "assets/icons/home.svg",
+        "selectedIconPath": "assets/icons/home-active.svg"
+      },
+      {
+        "pagePath": "pages/contacts/contacts",
+        "text": "联系人",
+        "iconPath": "assets/icons/contacts.svg",
+        "selectedIconPath": "assets/icons/contacts-active.svg"
+      },
+      {
+        "pagePath": "pages/graph/graph",
+        "text": "关系图",
+        "iconPath": "assets/icons/graph.svg",
+        "selectedIconPath": "assets/icons/graph-active.svg"
+      },
+      {
+        "pagePath": "pages/search/search",
+        "text": "搜索",
+        "iconPath": "assets/icons/search.svg",
+        "selectedIconPath": "assets/icons/search-active.svg"
+      }
     ]
   },
   "cloud": true,
