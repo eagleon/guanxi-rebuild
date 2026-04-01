@@ -6,7 +6,8 @@ page {
   --color-placeholder: #a1a1aa;
 
   /* 界面结构色 */
-  --color-border: #e4e4e7;
+  --color-border: #f0f0f0;
+  --color-border-group: #e8e8e8;
   --color-bg: #fafaf9;
   --color-surface: #ffffff;
 
