@@ -125,7 +125,7 @@ Page({
       const descendants = flattenDescendants((descRes.result && descRes.result.descendants) || [])
 
       // 非家庭关系（用于"其他关系"区块，本期暂不展示，但存入 data 备用）
-      const otherRels = rels.filter(r => !PARENT_LABELS.includes(r.label))
+      const otherRels = rels.filter(r => !PARENT_LABELS.includes(r.label) && !SPOUSE_LABELS.includes(r.label))
 
       this.setData({
         contact: { ...c, notesText },
