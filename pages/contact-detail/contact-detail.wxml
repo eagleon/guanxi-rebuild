@@ -2,50 +2,55 @@
 <view wx:if="{{loading}}" class="loading">加载中…</view>
 
 <scroll-view wx:elif="{{contact}}" scroll-y class="page">
-  <!-- 头部 -->
-  <view class="hero">
-    <view class="avatar-wrap {{contact.gender === 'male' ? 'male' : contact.gender === 'female' ? 'female' : ''}}" bindtap="previewAvatar">
+
+  <!-- 头部行 -->
+  <view class="header">
+    <view class="avatar-wrap" bindtap="previewAvatar">
       <image wx:if="{{contact.avatar}}" src="{{contact.avatar}}" mode="aspectFill" class="avatar-img" />
       <text wx:else class="avatar-text">{{contact.avatarInitial}}</text>
     </view>
-    <text class="hero-name">{{contact.name}}</text>
-    <text class="hero-relation">{{contact.relationship}}</text>
-    <view class="edit-btn" bindtap="goEdit">编辑</view>
+    <view class="header-info">
+      <text class="header-name">{{contact.name}}</text>
+      <text class="header-rel" wx:if="{{contact.relationship}}">{{contact.relationship}}</text>
+      <view class="header-tags" wx:if="{{contact.tags && contact.tags.length}}">
+        <text wx:for="{{contact.tags}}" wx:key="*this" class="header-tag">{{item}}</text>
+      </view>
+    </view>
+    <text class="header-edit" bindtap="goEdit">编辑</text>
   </view>
 
-  <!-- 标签 -->
-  <view class="section" wx:if="{{contact.tags && contact.tags.length}}">
-    <scroll-view scroll-x class="tags">
-      <view wx:for="{{contact.tags}}" wx:key="*this" class="tag">{{item}}</view>
-    </scroll-view>
-  </view>
-
-  <!-- 基本信息 -->
-  <view class="section">
-    <view class="section-title">基本信息</view>
-    <view class="info-grid">
-      <view class="info-item" wx:if="{{contact.birthdayDisplay}}">
-        <text class="info-label">生日</text>
-        <text class="info-val">{{contact.birthdayDisplay}}</text>
-      </view>
-      <view class="info-item" wx:if="{{contact.gender}}">
-        <text class="info-label">性别</text>
-        <text class="info-val">{{contact.gender === 'male' ? '男' : contact.gender === 'female' ? '女' : '未知'}}</text>
-      </view>
-      <view wx:for="{{contact.important_dates}}" wx:key="index" class="info-item">
-        <text class="info-label">{{item.label}}</text>
-        <text class="info-val">{{item.display}}</text>
-      </view>
-      <view wx:for="{{contact.notes}}" wx:key="key" class="info-item info-item-full">
-        <text class="info-label">{{item.key}}</text>
-        <text class="info-val">{{item.value}}</text>
-      </view>
+  <!-- [组] 基本信息 -->
+  <view class="group-title">基本信息</view>
+  <view class="group">
+    <view class="cell" wx:if="{{contact.nickname}}">
+      <text class="cell-label">昵称</text>
+      <text class="cell-val">{{contact.nickname}}</text>
+    </view>
+    <view class="cell" wx:if="{{contact.birthdayDisplay}}">
+      <text class="cell-label">生日</text>
+      <text class="cell-val">{{contact.birthdayDisplay}}</text>
+    </view>
+    <view class="cell" wx:if="{{contact.gender && contact.gender !== 'unknown'}}">
+      <text class="cell-label">性别</text>
+      <text class="cell-val">{{contact.gender === 'male' ? '男' : '女'}}</text>
+    </view>
+    <view class="cell" wx:if="{{contact.birth_order}}">
+      <text class="cell-label">排行</text>
+      <text class="cell-val">第{{contact.birth_order}}</text>
     </view>
   </view>
 
-  <!-- 图片 -->
-  <view class="section">
-    <view class="section-title">图片</view>
+  <!-- [组] 简介（有内容时显示） -->
+  <block wx:if="{{contact.notesText}}">
+    <view class="group-title">简介</view>
+    <view class="group">
+      <text class="bio-text">{{contact.notesText}}</text>
+    </view>
+  </block>
+
+  <!-- [组] 图片 -->
+  <view class="group-title">图片</view>
+  <view class="group">
     <view class="photo-grid">
       <view
         wx:for="{{contact.photos}}"
@@ -62,58 +67,63 @@
     </view>
   </view>
 
-  <!-- 家庭关系 -->
-  <view class="section" wx:if="{{parents.length || siblings.length || descendants.length}}">
-    <view class="section-title">家庭关系</view>
+  <!-- [组] 教育经历（有数据时显示） -->
+  <block wx:if="{{educationList.length}}">
+    <view class="group-title">教育经历</view>
+    <view class="group">
+      <view wx:for="{{educationList}}" wx:key="index" class="edu-item">
+        <text class="edu-school">{{item.school}}</text>
+        <text class="edu-meta" wx:if="{{item.meta}}">{{item.meta}}</text>
+      </view>
+    </view>
+  </block>
 
-    <view wx:if="{{parents.length}}" class="rel-row">
-      <text class="rel-row-label">父母</text>
-      <view class="chip-grid">
-        <view wx:for="{{parents}}" wx:key="_id"
-              class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : 'chip-neutral'}}"
-              bindtap="goContact" data-id="{{item._id}}">
-          <text class="chip-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
-          <text class="chip-text">{{item.name}}</text>
+  <!-- [组] 家庭关系（有数据时显示） -->
+  <block wx:if="{{parents.length || spouses.length || siblings.length || descendants.length}}">
+    <view class="group-title">家庭关系</view>
+    <view class="group">
+      <view wx:if="{{parents.length}}" class="rel-section">
+        <text class="rel-label">父母</text>
+        <view class="chip-row">
+          <view wx:for="{{parents}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+        </view>
+      </view>
+      <view wx:if="{{spouses.length}}" class="rel-section">
+        <text class="rel-label">配偶</text>
+        <view class="chip-row">
+          <view wx:for="{{spouses}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+        </view>
+      </view>
+      <view wx:if="{{siblings.length}}" class="rel-section">
+        <text class="rel-label">兄弟姐妹</text>
+        <view class="chip-row">
+          <view wx:for="{{siblings}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+        </view>
+      </view>
+      <view wx:if="{{descendants.length}}" class="rel-section">
+        <text class="rel-label">后代</text>
+        <view class="chip-row">
+          <view wx:for="{{descendants}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
         </view>
       </view>
     </view>
+  </block>
 
-    <view wx:if="{{siblings.length}}" class="rel-row">
-      <text class="rel-row-label">兄弟姐妹</text>
-      <view class="chip-grid">
-        <view wx:for="{{siblings}}" wx:key="_id"
-              class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : 'chip-neutral'}}"
-              bindtap="goContact" data-id="{{item._id}}">
-          <text class="chip-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
-          <text class="chip-text">{{item.name}}</text>
-        </view>
+  <!-- [组] 互动记录 -->
+  <view class="group-title">互动记录</view>
+  <view class="group">
+    <view wx:if="{{interactionList.length === 0}}" class="tl-empty">暂无互动记录</view>
+    <view wx:for="{{interactionList}}" wx:key="_id" class="tl-item">
+      <view class="tl-left">
+        <view class="tl-dot"></view>
+        <view class="tl-line" wx:if="{{index < interactionList.length - 1}}"></view>
+      </view>
+      <view class="tl-body">
+        <text class="tl-date">{{item.dateStr}}</text>
+        <text class="tl-content">{{item.content}}</text>
       </view>
     </view>
-
-    <view wx:if="{{descendants.length}}" class="rel-row">
-      <text class="rel-row-label">后代</text>
-      <view class="chip-grid">
-        <view wx:for="{{descendants}}" wx:key="_id"
-              class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : 'chip-neutral'}}"
-              bindtap="goContact" data-id="{{item._id}}">
-          <text class="chip-gender">{{item.gender === 'male' ? '♂' : item.gender === 'female' ? '♀' : ''}}</text>
-          <text class="chip-text">{{item.name}}</text>
-        </view>
-      </view>
-    </view>
+    <view class="tl-add" bindtap="addInteraction">＋ 添加互动记录</view>
   </view>
 
-  <!-- 互动记录 -->
-  <view class="section">
-    <view class="section-title">互动记录</view>
-    <view wx:if="{{interactionList.length === 0}}" class="empty-hint">暂无互动记录</view>
-    <view wx:for="{{interactionList}}" wx:key="_id" class="timeline-item">
-      <view class="timeline-dot"></view>
-      <view class="timeline-body">
-        <text class="timeline-date">{{item.dateStr}}</text>
-        <text class="timeline-content">{{item.content}}</text>
-      </view>
-    </view>
-    <view class="btn-outline" bindtap="addInteraction">＋ 添加互动记录</view>
-  </view>
 </scroll-view>
