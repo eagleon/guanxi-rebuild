@@ -1,13 +1,16 @@
 // app.js
 App({
-  onLaunch() {
+  async onLaunch() {
+    wx.cloud.init({
+      env: 'YOUR_CLOUD_ENV_ID', // 替换为实际云环境 ID
+      traceUser: true
+    })
+    // 获取并缓存 openid（供搜索等功能备用）
     try {
-      wx.cloud.init({
-        env: 'YOUR_CLOUD_ENV_ID', // 替换为实际云环境 ID
-        traceUser: true
-      })
-    } catch (err) {
-      console.error('Cloud initialization failed:', err)
+      const res = await wx.cloud.callFunction({ name: 'login' })
+      wx.setStorageSync('openid', res.result.openid)
+    } catch (e) {
+      console.warn('获取 openid 失败', e)
     }
   },
   globalData: {}
