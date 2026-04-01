@@ -19,6 +19,12 @@ async function fetchChildren(parentId, depth) {
 
 exports.main = async (event) => {
   const { contactId } = event
-  const descendants = await fetchChildren(contactId, 0)
-  return { descendants }
+  if (!contactId) return { descendants: [] }
+  try {
+    const descendants = await fetchChildren(contactId, 0)
+    return { descendants }
+  } catch (e) {
+    console.error('getDescendants error:', e)
+    return { descendants: [] }
+  }
 }

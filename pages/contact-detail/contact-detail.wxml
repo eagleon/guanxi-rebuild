@@ -87,7 +87,7 @@
 
     <view wx:if="{{descendants.length}}">
       <text class="sub-title">后代</text>
-      <view wx:for="{{descendants}}" wx:key="index" class="relation-item" style="padding-left: {{item.depth * 32}}rpx">
+      <view wx:for="{{descendants}}" wx:key="_id" class="relation-item" style="padding-left: {{item.depth * 32}}rpx">
         <view class="mini-avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
           <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
           <text wx:else>{{item.avatarInitial}}</text>

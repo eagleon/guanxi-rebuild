@@ -79,9 +79,10 @@ Page({
       function flattenDescendants(list) {
         const result = []
         for (const node of list) {
-          result.push({ ...node, avatarInitial: node.name ? node.name[0] : '?' })
-          if (node.children && node.children.length) {
-            result.push(...flattenDescendants(node.children))
+          const { children, ...rest } = node
+          result.push({ ...rest, avatarInitial: node.name ? node.name[0] : '?' })
+          if (children && children.length) {
+            result.push(...flattenDescendants(children))
           }
         }
         return result
