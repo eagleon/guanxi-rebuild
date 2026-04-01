@@ -1,1 +1,113 @@
-Page({ data: {} })
+// pages/contact-detail/contact-detail.js
+const { contacts, interactions } = require('../../utils/db')
+const { formatFuzzyDate } = require('../../utils/date')
+
+Page({
+  data: {
+    contact: null,
+    interactionList: [],
+    loading: true
+  },
+
+  async onLoad(options) {
+    this.contactId = options.id
+    await this.loadData()
+  },
+
+  async onShow() {
+    if (this.contactId) await this.loadData()
+  },
+
+  async loadData() {
+    this.setData({ loading: true })
+    try {
+      const [cRes, iRes] = await Promise.all([
+        contacts.get(this.contactId),
+        interactions.listByContact(this.contactId)
+      ])
+      const c = cRes.data
+      if (c.birthday && c.birthday.date) {
+        c.birthdayDisplay = formatFuzzyDate(c.birthday.date, c.birthday.isLunar)
+      }
+      ;(c.important_dates || []).forEach(d => {
+        d.display = formatFuzzyDate(d.date, d.isLunar)
+      })
+
+      // 预处理互动记录日期，WXML 不支持直接调用 Page 方法
+      const processedInteractions = (iRes.data || []).map(item => ({
+        ...item,
+        dateStr: item.happened_at ? (() => {
+          const d = new Date(item.happened_at)
+          return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+        })() : ''
+      }))
+
+      this.setData({
+        contact: c,
+        interactionList: processedInteractions,
+        loading: false
+      })
+    } catch (e) {
+      wx.showToast({ title: '加载失败', icon: 'none' })
+      this.setData({ loading: false })
+    }
+  },
+
+  goEdit() {
+    wx.navigateTo({ url: `/pages/contact-edit/contact-edit?id=${this.contactId}` })
+  },
+
+  addInteraction() {
+    wx.navigateTo({ url: `/pages/interaction-edit/interaction-edit?contactId=${this.contactId}` })
+  },
+
+  previewPhoto(e) {
+    const { src } = e.currentTarget.dataset
+    const urls = this.data.contact.photos || []
+    wx.previewImage({ current: src, urls: urls.length ? urls : [src] })
+  },
+
+  previewAvatar() {
+    const url = this.data.contact.avatar
+    if (url) wx.previewImage({ current: url, urls: [url] })
+  },
+
+  async uploadPhotos() {
+    const res = await wx.chooseMedia({
+      count: 9,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera']
+    })
+    const tasks = res.tempFiles.map(f =>
+      wx.cloud.uploadFile({
+        cloudPath: `contacts/${this.contactId}/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`,
+        filePath: f.tempFilePath
+      })
+    )
+    wx.showLoading({ title: '上传中…' })
+    try {
+      const results = await Promise.all(tasks)
+      const newFileIds = results.map(r => r.fileID)
+      const current = this.data.contact.photos || []
+      await contacts.update(this.contactId, { photos: [...current, ...newFileIds] })
+      await this.loadData()
+    } catch (e) {
+      wx.showToast({ title: '上传失败', icon: 'none' })
+    } finally {
+      wx.hideLoading()
+    }
+  },
+
+  async longPressPhoto(e) {
+    const { index } = e.currentTarget.dataset
+    const photos = [...(this.data.contact.photos || [])]
+    const res = await wx.showActionSheet({ itemList: ['设为主头像', '删除'] })
+    if (res.tapIndex === 0) {
+      await contacts.update(this.contactId, { avatar: photos[index] })
+    } else if (res.tapIndex === 1) {
+      photos.splice(index, 1)
+      await contacts.update(this.contactId, { photos })
+    }
+    await this.loadData()
+  }
+})

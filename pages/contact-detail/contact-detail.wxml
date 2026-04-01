@@ -1,1 +1,72 @@
-<view>联系人详情</view>
+<!-- pages/contact-detail/contact-detail.wxml -->
+<view wx:if="{{loading}}" class="loading">加载中…</view>
+
+<scroll-view wx:elif="{{contact}}" scroll-y class="page">
+  <!-- 头部 -->
+  <view class="hero">
+    <view class="avatar-wrap {{contact.gender === 'male' ? 'male' : contact.gender === 'female' ? 'female' : ''}}" bindtap="previewAvatar">
+      <image wx:if="{{contact.avatar}}" src="{{contact.avatar}}" mode="aspectFill" class="avatar-img" />
+      <text wx:else class="avatar-text">{{contact.name.slice(0,1)}}</text>
+    </view>
+    <text class="hero-name">{{contact.name}}</text>
+    <text class="hero-relation">{{contact.relationship}}</text>
+    <view class="edit-btn" bindtap="goEdit">编辑</view>
+  </view>
+
+  <!-- 标签 -->
+  <view class="section" wx:if="{{contact.tags && contact.tags.length}}">
+    <scroll-view scroll-x class="tags">
+      <view wx:for="{{contact.tags}}" wx:key="*this" class="tag">{{item}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 基本信息 -->
+  <view class="section">
+    <view class="section-title">基本信息</view>
+    <view class="row-item" wx:if="{{contact.birthdayDisplay}}">
+      <text class="row-label">生日</text>
+      <text class="row-val">{{contact.birthdayDisplay}}</text>
+    </view>
+    <view wx:for="{{contact.important_dates}}" wx:key="label" class="row-item">
+      <text class="row-label">{{item.label}}</text>
+      <text class="row-val">{{item.display}}</text>
+    </view>
+    <view wx:for="{{contact.notes}}" wx:key="key" class="row-item">
+      <text class="row-label">{{item.key}}</text>
+      <text class="row-val">{{item.value}}</text>
+    </view>
+  </view>
+
+  <!-- 图片 -->
+  <view class="section">
+    <view class="section-title">图片</view>
+    <view class="photo-grid">
+      <view
+        wx:for="{{contact.photos}}"
+        wx:key="*this"
+        class="photo-item"
+        data-index="{{index}}"
+        data-src="{{item}}"
+        bindtap="previewPhoto"
+        bindlongpress="longPressPhoto"
+      >
+        <image src="{{item}}" mode="aspectFill" class="photo-img" />
+      </view>
+      <view class="photo-add" bindtap="uploadPhotos">＋</view>
+    </view>
+  </view>
+
+  <!-- 互动记录 -->
+  <view class="section">
+    <view class="section-title">互动记录</view>
+    <view wx:if="{{interactionList.length === 0}}" class="empty-hint">暂无互动记录</view>
+    <view wx:for="{{interactionList}}" wx:key="_id" class="timeline-item">
+      <view class="timeline-dot"></view>
+      <view class="timeline-body">
+        <text class="timeline-date">{{item.dateStr}}</text>
+        <text class="timeline-content">{{item.content}}</text>
+      </view>
+    </view>
+    <view class="btn-outline" bindtap="addInteraction">＋ 添加互动记录</view>
+  </view>
+</scroll-view>
