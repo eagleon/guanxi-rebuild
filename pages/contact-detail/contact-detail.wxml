@@ -3,54 +3,64 @@
 
 <scroll-view wx:elif="{{contact}}" scroll-y class="page">
 
-  <!-- 头部行 -->
-  <view class="header">
-    <view class="avatar-wrap" bindtap="previewAvatar">
-      <image wx:if="{{contact.avatar}}" src="{{contact.avatar}}" mode="aspectFill" class="avatar-img" />
-      <text wx:else class="avatar-text">{{contact.avatarInitial}}</text>
+  <!-- ── 英雄区 ── -->
+  <view class="hero">
+    <!-- 有照片：全铺首图 -->
+    <image wx:if="{{heroImage}}" src="{{heroImage}}" mode="aspectFill" class="hero-img" />
+    <!-- 无照片：纹理占位 -->
+    <view wx:else class="hero-texture">
+      <view class="tex-ring tex-ring-1"></view>
+      <view class="tex-ring tex-ring-2"></view>
+      <view class="tex-ring tex-ring-3"></view>
+      <view class="tex-ring tex-ring-4"></view>
+      <text class="tex-initial">{{contact.avatarInitial}}</text>
     </view>
-    <view class="header-info">
-      <text class="header-name">{{contact.name}}</text>
-      <text class="header-rel" wx:if="{{contact.relationship}}">{{contact.relationship}}</text>
-      <view class="header-tags" wx:if="{{contact.tags && contact.tags.length}}">
-        <text wx:for="{{contact.tags}}" wx:key="*this" class="header-tag">{{item}}</text>
+    <!-- 底部渐变叠层 -->
+    <view class="hero-gradient"></view>
+    <!-- 编辑按钮 -->
+    <view class="hero-edit" bindtap="goEdit">···</view>
+    <!-- 信息叠层 -->
+    <view class="hero-info">
+      <text class="hi-name">{{contact.name}}</text>
+      <text class="hi-rel" wx:if="{{contact.relationship}}">{{contact.relationship}}</text>
+      <view class="hi-tags" wx:if="{{contact.tags && contact.tags.length}}">
+        <text wx:for="{{contact.tags}}" wx:key="*this" class="hi-tag">{{item}}</text>
       </view>
     </view>
-    <text class="header-edit" bindtap="goEdit">···</text>
   </view>
 
-  <!-- [组] 基本信息 -->
-  <view class="group-title">基本信息</view>
-  <view class="group">
-    <view class="cell" wx:if="{{contact.nickname}}">
-      <text class="cell-label">昵称</text>
-      <text class="cell-val">{{contact.nickname}}</text>
+  <!-- ── 基本信息 ── -->
+  <text class="sec-title">基本信息</text>
+  <view class="group-card">
+    <view class="g-row" wx:if="{{contact.nickname}}">
+      <text class="g-label">昵称</text>
+      <text class="g-val">{{contact.nickname}}</text>
     </view>
-    <view class="cell" wx:if="{{contact.birthdayDisplay}}">
-      <text class="cell-label">生日</text>
-      <text class="cell-val">{{contact.birthdayDisplay}}</text>
+    <view class="g-row" wx:if="{{contact.birthdayDisplay}}">
+      <text class="g-label">生日</text>
+      <text class="g-val">{{contact.birthdayDisplay}}</text>
     </view>
-    <view class="cell" wx:if="{{contact.gender && contact.gender !== 'unknown'}}">
-      <text class="cell-label">性别</text>
-      <text class="cell-val">{{contact.gender === 'male' ? '男' : '女'}}</text>
+    <view class="g-row" wx:if="{{contact.gender && contact.gender !== 'unknown'}}">
+      <text class="g-label">性别</text>
+      <text class="g-val">{{contact.gender === 'male' ? '男' : '女'}}</text>
     </view>
-    <view class="cell" wx:if="{{contact.birth_order}}">
-      <text class="cell-label">排行</text>
-      <text class="cell-val">第{{contact.birth_order}}</text>
+    <view class="g-row" wx:if="{{contact.birth_order}}">
+      <text class="g-label">排行</text>
+      <text class="g-val">第{{contact.birth_order}}</text>
     </view>
   </view>
 
-  <!-- [组] 简介（有内容时显示） -->
+  <!-- ── 简介（有内容时显示） ── -->
   <block wx:if="{{contact.notesText}}">
-    <view class="group-title">简介</view>
-    <view class="group">
+    <text class="sec-title">简介</text>
+    <view class="group-card">
       <text class="bio-text">{{contact.notesText}}</text>
     </view>
   </block>
 
-  <!-- [组] 图片 -->
-  <view class="group-title">图片</view>
-  <view class="group">
+  <!-- ── 图片 ── -->
+  <text class="sec-title">图片</text>
+  <view class="group-card">
     <view class="photo-grid">
       <view
         wx:for="{{contact.photos}}"
@@ -67,10 +77,10 @@
     </view>
   </view>
 
-  <!-- [组] 教育经历（有数据时显示） -->
+  <!-- ── 教育经历（有数据时显示） ── -->
   <block wx:if="{{educationList.length}}">
-    <view class="group-title">教育经历</view>
-    <view class="group">
+    <text class="sec-title">教育经历</text>
+    <view class="group-card">
       <view wx:for="{{educationList}}" wx:key="index" class="edu-item">
         <text class="edu-school">{{item.school}}</text>
         <text class="edu-meta" wx:if="{{item.meta}}">{{item.meta}}</text>
@@ -78,10 +88,10 @@
     </view>
   </block>
 
-  <!-- [组] 家庭关系（有数据时显示） -->
+  <!-- ── 家庭关系（有数据时显示） ── -->
   <block wx:if="{{parents.length || spouses.length || siblings.length || descendants.length}}">
-    <view class="group-title">家庭关系</view>
-    <view class="group">
+    <text class="sec-title">家庭关系</text>
+    <view class="group-card">
       <view wx:if="{{parents.length}}" class="rel-section">
         <text class="rel-label">父母</text>
         <view class="chip-row">
@@ -109,9 +119,9 @@
     </view>
   </block>
 
-  <!-- [组] 互动记录 -->
-  <view class="group-title">互动记录</view>
-  <view class="group">
+  <!-- ── 互动记录 ── -->
+  <text class="sec-title">互动记录</text>
+  <view class="group-card">
     <view wx:if="{{interactionList.length === 0}}" class="tl-empty">暂无互动记录</view>
     <view wx:for="{{interactionList}}" wx:key="_id" class="tl-item">
       <view class="tl-left">
