@@ -11,6 +11,7 @@ Page({
       nickname: '',
       gender: 'unknown',
       relationship: '',
+      hometown: '',
       tags: [],
       bio: '',
       education: [],
@@ -46,6 +47,7 @@ Page({
             nickname: c.nickname || '',
             gender: c.gender || 'unknown',
             relationship: c.relationship || '',
+            hometown: c.hometown || '',
             tags: c.tags || [],
             bio: typeof c.bio === 'string' ? c.bio
               : Array.isArray(c.notes) ? c.notes.map(n => n.key + '：' + n.value).join('\n')
@@ -243,6 +245,28 @@ Page({
     this.setData({ 'form.important_dates': dates })
   },
 
+  chooseAvatar() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      success: (res) => {
+        const tempPath = res.tempFiles[0].tempFilePath
+        const cloudPath = `avatars/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
+        wx.cloud.uploadFile({
+          cloudPath,
+          filePath: tempPath,
+          success: (r) => {
+            this.setData({ avatar: r.fileID })
+          },
+          fail: () => {
+            wx.showToast({ title: '头像上传失败', icon: 'none' })
+          }
+        })
+      }
+    })
+  },
+
   async save() {
     const { form, isEdit, contactId } = this.data
     if (!form.name.trim()) {
@@ -256,7 +280,7 @@ Page({
       } else {
         await contacts.create({
           ...form,
-          avatar: '',
+          avatar: this.data.avatar,
           photos: [],
           parent_id: null,
           last_interaction_at: null
