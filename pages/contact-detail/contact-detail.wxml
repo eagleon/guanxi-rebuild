@@ -16,7 +16,7 @@
         <text wx:for="{{contact.tags}}" wx:key="*this" class="header-tag">{{item}}</text>
       </view>
     </view>
-    <text class="header-edit" bindtap="goEdit">编辑</text>
+    <text class="header-edit" bindtap="goEdit">···</text>
   </view>
 
   <!-- [组] 基本信息 -->

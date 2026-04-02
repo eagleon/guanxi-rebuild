@@ -1,5 +1,18 @@
 <!-- pages/contact-edit/contact-edit.wxml -->
 <scroll-view scroll-y class="page">
+
+  <!-- 头部预览（与详情页保持一致） -->
+  <view class="edit-header">
+    <view class="avatar-wrap">
+      <image wx:if="{{avatar}}" src="{{avatar}}" mode="aspectFill" class="avatar-img" />
+      <text wx:else class="avatar-text">{{form.name ? form.name[0] : '?'}}</text>
+    </view>
+    <view class="header-info">
+      <text class="header-name">{{form.name || '未填写姓名'}}</text>
+      <text class="header-rel" wx:if="{{form.relationship}}">{{form.relationship}}</text>
+    </view>
+  </view>
+
   <!-- 姓名（必填）-->
   <view class="section">
     <view class="section-title">基本信息</view>

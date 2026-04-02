@@ -24,6 +24,7 @@ Page({
     genderValues: ['unknown', 'male', 'female'],
     careOptions: ['不提醒', '7天', '14天', '30天', '90天', '180天'],
     careValues: [null, 7, 14, 30, 90, 180],
+    avatar: '',
     saving: false,
     birthdayDisplay: '',
     bdPicker: { show: false, value: [3, 0], hasYear: false, isLunar: false, displayStr: '' },
@@ -55,6 +56,7 @@ Page({
             care_interval_days: c.care_interval_days !== undefined ? c.care_interval_days : null,
             birth_order: c.birth_order || null
           },
+          avatar: c.avatar || '',
           birthdayDisplay: formatFuzzyDate(bd.date, bd.isLunar)
         })
         wx.setNavigationBarTitle({ title: '编辑联系人' })
