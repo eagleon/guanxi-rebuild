@@ -193,6 +193,7 @@
   display: flex; justify-content: space-between; align-items: center;
   padding: 24rpx 0; border-bottom: 1rpx solid #ede9e4;
 }
+.bd-toggle-row:last-child { border-bottom: none; }
 .bd-toggle-label { font-size: 30rpx; color: #1a1a1a; }
 .bd-actions { display: flex; gap: 16rpx; padding: 24rpx 32rpx 32rpx; }
 .bd-cancel {
