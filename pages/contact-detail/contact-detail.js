@@ -12,6 +12,7 @@ Page({
     descendants: [],
     relationships: [],
     educationList: [],
+    heroImage: '',
     loading: true
   },
 
@@ -61,6 +62,9 @@ Page({
         if (yearFrom) parts.push(`${yearFrom}–${yearTo}`)
         return { ...edu, meta: parts.join(' · ') }
       })
+
+      // 英雄图：取 photos[0]，无图时为空字符串
+      const heroImage = (c.photos && c.photos.length) ? c.photos[0] : ''
 
       // 预处理互动记录日期，WXML 不支持直接调用 Page 方法
       const processedInteractions = (iRes.data || []).map(item => ({
@@ -136,6 +140,7 @@ Page({
         descendants,
         relationships: otherRels,
         educationList,
+        heroImage,
         loading: false
       })
     } catch (e) {
