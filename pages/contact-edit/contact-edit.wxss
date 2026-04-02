@@ -61,12 +61,11 @@
 .save-btn {
   margin: 48rpx var(--spacing-page) 32rpx;
   padding: 32rpx;
-  background: linear-gradient(135deg, var(--color-accent) 0%, var(--color-accent-dark) 100%);
+  background: #1a1a1a;
   color: #fff;
   border-radius: var(--radius-card);
   text-align: center;
   font-size: 32rpx; font-weight: 700;
-  box-shadow: var(--shadow-elevated);
   letter-spacing: 2rpx;
 }
 .save-btn.disabled { opacity: 0.6; box-shadow: none; }
@@ -127,4 +126,19 @@
   flex: 2; text-align: center; padding: 28rpx;
   background: var(--color-accent); border-radius: 48rpx;
   font-size: 30rpx; color: #fff; font-weight: 600;
+}
+
+/* bio textarea */
+.bio-input {
+  width: 100%;
+  min-height: 120rpx;
+  font-size: 32rpx;
+  color: var(--color-primary);
+  line-height: 1.7;
+}
+
+/* 教育经历条目 */
+.edu-entry {
+  border-bottom: 2rpx solid var(--color-bg);
+  margin-bottom: 8rpx;
 }
