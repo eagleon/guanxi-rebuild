@@ -7,6 +7,10 @@
       <text class="label">姓名 <text class="required">*</text></text>
       <input class="input" placeholder="请输入姓名" value="{{form.name}}" data-field="name" bindinput="onInput" />
     </view>
+    <view class="field">
+      <text class="label">昵称</text>
+      <input class="input" placeholder="留空表示无昵称" value="{{form.nickname}}" data-field="nickname" bindinput="onInput" />
+    </view>
     <view class="cell-row">
       <text class="cell-label">性别</text>
       <picker range="{{genderOptions}}" bindchange="onGenderChange">
@@ -72,15 +76,40 @@
     <view class="btn-outline" bindtap="addImportantDate">＋ 添加重要日期</view>
   </view>
 
-  <!-- 自定义备注 -->
+  <!-- 简介 -->
   <view class="section">
-    <view class="section-title">备注</view>
-    <view wx:for="{{form.notes}}" wx:key="index" class="note-row">
-      <input class="input flex" placeholder="项目名" value="{{item.key}}" data-index="{{index}}" data-field="key" bindinput="onNoteChange" />
-      <input class="input flex" placeholder="内容" value="{{item.value}}" data-index="{{index}}" data-field="value" bindinput="onNoteChange" />
-      <text class="remove" data-index="{{index}}" bindtap="removeNote">×</text>
+    <view class="section-title">简介</view>
+    <view class="field">
+      <textarea
+        class="input bio-input"
+        placeholder="记录关于 TA 的一切…"
+        value="{{form.bio}}"
+        data-field="bio"
+        bindinput="onInput"
+        auto-height
+        maxlength="-1"
+      />
     </view>
-    <view class="btn-outline" bindtap="addNote">＋ 添加备注</view>
+  </view>
+
+  <!-- 教育经历 -->
+  <view class="section">
+    <view class="section-title">教育经历</view>
+    <view wx:for="{{form.education}}" wx:key="index" class="edu-entry">
+      <view class="field">
+        <input class="input" placeholder="学校名称" value="{{item.school}}" data-index="{{index}}" data-field="school" bindinput="onEducationChange" />
+      </view>
+      <view class="field">
+        <input class="input" placeholder="学历/阶段（如：本科、高中）" value="{{item.degree}}" data-index="{{index}}" data-field="degree" bindinput="onEducationChange" />
+      </view>
+      <view class="field row">
+        <input class="input flex" type="number" placeholder="入学年份" value="{{item.year_start}}" data-index="{{index}}" data-field="year_start" bindinput="onEducationChange" />
+        <text style="color:var(--color-placeholder);padding:0 8rpx;">–</text>
+        <input class="input flex" type="number" placeholder="毕业年份" value="{{item.year_end}}" data-index="{{index}}" data-field="year_end" bindinput="onEducationChange" />
+        <view class="btn-sm danger" data-index="{{index}}" bindtap="removeEducation">删除</view>
+      </view>
+    </view>
+    <view class="btn-outline" bindtap="addEducation">＋ 添加教育经历</view>
   </view>
 
   <!-- 关系养护 -->
