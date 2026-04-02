@@ -26,6 +26,7 @@ Page({
     careOptions: ['不提醒', '7天', '14天', '30天', '90天', '180天'],
     careValues: [null, 7, 14, 30, 90, 180],
     avatar: '',
+    avatarUploading: false,
     saving: false,
     birthdayDisplay: '',
     bdPicker: { show: false, value: [3, 0], hasYear: false, isLunar: false, displayStr: '' },
@@ -253,6 +254,7 @@ Page({
       success: (res) => {
         const tempPath = res.tempFiles[0].tempFilePath
         const cloudPath = `avatars/${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`
+        this.setData({ avatarUploading: true })
         wx.cloud.uploadFile({
           cloudPath,
           filePath: tempPath,
@@ -261,8 +263,14 @@ Page({
           },
           fail: () => {
             wx.showToast({ title: '头像上传失败', icon: 'none' })
+          },
+          complete: () => {
+            this.setData({ avatarUploading: false })
           }
         })
+      },
+      fail: () => {
+        wx.showToast({ title: '选择图片失败', icon: 'none' })
       }
     })
   },
@@ -273,10 +281,14 @@ Page({
       wx.showToast({ title: '姓名不能为空', icon: 'none' })
       return
     }
+    if (this.data.avatarUploading) {
+      wx.showToast({ title: '头像上传中，请稍候', icon: 'none' })
+      return
+    }
     this.setData({ saving: true })
     try {
       if (isEdit) {
-        await contacts.update(contactId, form)
+        await contacts.update(contactId, { ...form, avatar: this.data.avatar })
       } else {
         await contacts.create({
           ...form,
