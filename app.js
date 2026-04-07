@@ -2,7 +2,7 @@
 App({
   async onLaunch() {
     wx.cloud.init({
-      env: 'YOUR_CLOUD_ENV_ID', // 替换为实际云环境 ID
+      env: 'cloud1-3gmfs6kbb3912ad2', // 替换为实际云环境 ID
       traceUser: true
     })
     // 获取并缓存 openid（供搜索等功能备用）
