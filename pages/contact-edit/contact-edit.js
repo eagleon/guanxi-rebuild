@@ -8,6 +8,7 @@ const {
   getCityOptions,
   getDistrictOptions
 } = require('../../utils/hometown')
+const { applyFamilyLink } = require('../../utils/family')
 const {
   DEGREE_OPTIONS,
   YEAR_OPTIONS,
@@ -26,6 +27,8 @@ Page({
   data: {
     isEdit: false,
     contactId: null,
+    familySourceId: '',
+    familyRelationType: '',
     form: {
       name: '',
       nickname: '',
@@ -60,6 +63,10 @@ Page({
 
   async onLoad(options) {
     this.loadFollowReminderOptions()
+    this.setData({
+      familySourceId: options.familySourceId || '',
+      familyRelationType: options.familyRelationType || ''
+    })
     if (options.id) {
       this.setData({ isEdit: true, contactId: options.id })
       try {
@@ -498,12 +505,19 @@ Page({
       if (isEdit) {
         await contacts.update(contactId, payload)
       } else {
-        await contacts.create({
+        const createRes = await contacts.create({
           ...payload,
           photos: [],
           parent_id: null,
           last_interaction_at: null
         })
+        if (this.data.familySourceId && this.data.familyRelationType && createRes && createRes._id) {
+          await applyFamilyLink({
+            sourceContactId: this.data.familySourceId,
+            targetContactId: createRes._id,
+            relationType: this.data.familyRelationType
+          })
+        }
       }
       wx.navigateBack()
     } catch (e) {

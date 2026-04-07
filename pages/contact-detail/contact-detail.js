@@ -2,6 +2,11 @@
 const { contacts, interactions, relationships } = require('../../utils/db')
 const { formatFuzzyDate } = require('../../utils/date')
 const { DEFAULT_FOLLOW_REMINDERS, getFollowReminderLabel } = require('../../utils/follow-reminder')
+const { FAMILY_RELATION_OPTIONS, FAMILY_ACTION_OPTIONS } = require('../../utils/family')
+
+function createDefaultOptionPicker() {
+  return { show: false, title: '', value: [0], displayStr: '', options: [], target: '', meta: {} }
+}
 
 Page({
   data: {
@@ -15,7 +20,8 @@ Page({
     educationList: [],
     heroImage: '',
     followReminderOptions: [],
-    optionPicker: { show: false, title: '', value: [0], displayStr: '', options: [] },
+    optionPicker: createDefaultOptionPicker(),
+    pendingFamilyRelationType: '',
     loading: true
   },
 
@@ -50,6 +56,9 @@ Page({
       ])
       const c = cRes.data
       if (!c) throw new Error('contact not found')
+      c.tags = Array.isArray(c.tags) ? c.tags : []
+      c.photos = Array.isArray(c.photos) ? c.photos : []
+      c.education = Array.isArray(c.education) ? c.education : []
       c.avatarInitial = c.name ? c.name[0] : '?'
       if (c.birthday && c.birthday.date) {
         c.birthdayDisplay = formatFuzzyDate(c.birthday.date, c.birthday.isLunar)
@@ -67,7 +76,7 @@ Page({
       }
 
       // 教育经历格式化
-      const educationList = (c.education || []).map(edu => {
+      const educationList = c.education.map(edu => {
         const parts = []
         if (edu.degree) parts.push(edu.degree)
         const yearFrom = edu.year_start || ''
@@ -77,7 +86,7 @@ Page({
       })
 
       // 英雄图：取 photos[0]，无图时为空字符串
-      const heroImage = (c.photos && c.photos.length) ? c.photos[0] : ''
+      const heroImage = c.photos.length ? c.photos[0] : ''
 
       // 预处理互动记录日期，WXML 不支持直接调用 Page 方法
       const processedInteractions = (iRes.data || []).map(item => ({
@@ -88,15 +97,15 @@ Page({
         })() : '日期未知'
       }))
 
-      // 找出父母关系（通过 relationships 集合）
+      // 找出父母关系（通过当前联系人指向父母的 relationships，加上 parent_id 指向的主父母）
       const PARENT_LABELS = ['父亲', '母亲', '父母']
       const parentRels = rels.filter(r =>
-        (r.from_id === this.contactId && PARENT_LABELS.includes(r.label)) ||
-        (r.to_id === this.contactId && PARENT_LABELS.includes(r.label))
+        r.from_id === this.contactId && PARENT_LABELS.includes(r.label)
       )
-      const parentIds = parentRels.map(r =>
-        r.from_id === this.contactId ? r.to_id : r.from_id
-      )
+      const parentIds = parentRels.map(r => r.to_id)
+      if (c.parent_id && !parentIds.includes(c.parent_id)) {
+        parentIds.unshift(c.parent_id)
+      }
       const parentDetails = await Promise.all(parentIds.map(id => contacts.get(id)))
       const parents = parentDetails
         .map(r => r.data)
@@ -118,13 +127,27 @@ Page({
         .filter(Boolean)
         .map(p => ({ ...p, avatarInitial: p.name ? p.name[0] : '?' }))
 
-      // 找出兄弟姐妹（同 parent_id）
+      // 找出兄弟姐妹（同 parent_id + 直接兄弟姐妹关系）
       let siblings = []
       if (c.parent_id) {
         const sibRes = await contacts.getChildren(c.parent_id)
         siblings = (sibRes.data || [])
           .filter(s => s._id !== this.contactId)
           .map(s => ({ ...s, avatarInitial: s.name ? s.name[0] : '?' }))
+      }
+      const siblingRelIds = rels
+        .filter(r => r.label === '兄弟姐妹')
+        .map(r => (r.from_id === this.contactId ? r.to_id : r.from_id))
+      if (siblingRelIds.length) {
+        const siblingRelDetails = await Promise.all(siblingRelIds.map(id => contacts.get(id)))
+        const siblingMap = new Map(siblings.map(item => [item._id, item]))
+        siblingRelDetails
+          .map(r => r.data)
+          .filter(Boolean)
+          .forEach(item => {
+            siblingMap.set(item._id, { ...item, avatarInitial: item.name ? item.name[0] : '?' })
+          })
+        siblings = Array.from(siblingMap.values())
       }
 
       // 展平后代树（带 depth 信息），并预处理 avatarInitial
@@ -183,14 +206,18 @@ Page({
         title: '选择关注提醒',
         options,
         value,
-        displayStr: picked ? picked.label : ''
+        displayStr: picked ? picked.label : '',
+        target: 'focus',
+        meta: {}
       }
     })
   },
 
   closeOptionPicker() {
-    this.setData({ 'optionPicker.show': false })
+    this.setData({ optionPicker: createDefaultOptionPicker() })
   },
+
+  noop() {},
 
   onOptionPickerChange(e) {
     const value = e.detail.value
@@ -202,20 +229,76 @@ Page({
   },
 
   async confirmOptionPicker() {
-    const picked = this.data.optionPicker.options[this.data.optionPicker.value[0]]
+    const { optionPicker } = this.data
+    const picked = optionPicker.options[optionPicker.value[0]]
     if (!picked || !this.data.contact) {
       this.closeOptionPicker()
+      return
+    }
+    if (optionPicker.target === 'family_relation') {
+      this.setData({
+        pendingFamilyRelationType: picked.value,
+        optionPicker: createDefaultOptionPicker()
+      })
+      setTimeout(() => this.openFamilyActionPicker(picked.value), 0)
+      return
+    }
+    if (optionPicker.target === 'family_action') {
+      this.setData({ optionPicker: createDefaultOptionPicker() })
+      if (picked.value === 'create_new') {
+        wx.navigateTo({
+          url: `/pages/contact-edit/contact-edit?familySourceId=${this.contactId}&familyRelationType=${optionPicker.meta.relationType}`
+        })
+      } else if (picked.value === 'link_existing') {
+        const familyIds = Array.from(new Set([
+          ...this.data.parents.map(item => item._id),
+          ...this.data.spouses.map(item => item._id),
+          ...this.data.siblings.map(item => item._id),
+          ...this.data.descendants.map(item => item._id)
+        ].filter(Boolean)))
+        wx.navigateTo({
+          url: `/pages/contact-picker/contact-picker?sourceId=${this.contactId}&relationType=${optionPicker.meta.relationType}&familyIds=${encodeURIComponent(familyIds.join(','))}`
+        })
+      }
       return
     }
     try {
       await contacts.update(this.contactId, { follow_reminder_date: picked.value })
       this.setData({
         'contact.follow_reminder_date': picked.value,
-        'optionPicker.show': false
+        optionPicker: createDefaultOptionPicker()
       })
     } catch (err) {
       wx.showToast({ title: '设置失败', icon: 'none' })
     }
+  },
+
+  openFamilyRelationPicker() {
+    this.setData({
+      optionPicker: {
+        show: true,
+        title: '选择家庭关系',
+        options: FAMILY_RELATION_OPTIONS,
+        value: [0],
+        displayStr: FAMILY_RELATION_OPTIONS[0].label,
+        target: 'family_relation',
+        meta: {}
+      }
+    })
+  },
+
+  openFamilyActionPicker(relationType) {
+    this.setData({
+      optionPicker: {
+        show: true,
+        title: '选择操作',
+        options: FAMILY_ACTION_OPTIONS,
+        value: [0],
+        displayStr: FAMILY_ACTION_OPTIONS[0].label,
+        target: 'family_action',
+        meta: { relationType }
+      }
+    })
   },
 
   goContact(e) {

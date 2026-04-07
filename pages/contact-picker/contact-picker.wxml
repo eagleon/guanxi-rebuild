@@ -1,0 +1,56 @@
+<view class="page">
+  <view class="header">
+    <text class="title">选择联系人</text>
+    <view class="add-btn" bindtap="goCreate">＋</view>
+  </view>
+
+  <view class="search-bar">
+    <input
+      class="search-input"
+      placeholder="搜索姓名或关系"
+      value="{{keyword}}"
+      bindinput="onInput"
+    />
+  </view>
+
+  <view wx:if="{{loading}}" class="loading">加载中…</view>
+
+  <view wx:elif="{{sections.length === 0}}" class="empty">
+    <text>还没有联系人</text>
+    <view class="empty-btn" bindtap="goCreate">添加第一个</view>
+  </view>
+
+  <view wx:else class="picker-body">
+    <scroll-view scroll-y class="list" scroll-into-view="{{scrollIntoView}}">
+      <view wx:for="{{sections}}" wx:key="letter" id="section-{{item.letter}}" class="section">
+        <text class="section-letter">{{item.letter}}</text>
+        <view
+          wx:for="{{item.items}}"
+          wx:key="_id"
+          class="item"
+          data-id="{{item._id}}"
+          bindtap="pickContact"
+        >
+          <view class="avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
+            <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
+            <text wx:else>{{item.nameInitial}}</text>
+          </view>
+          <view class="info">
+            <text class="name">{{item.name}}</text>
+            <text class="relation">{{item.relationship}}</text>
+          </view>
+          <view class="arrow">›</view>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="letter-rail">
+      <text
+        wx:for="{{letters}}"
+        wx:key="*this"
+        class="letter-item"
+        data-letter="{{item}}"
+        bindtap="onLetterTap"
+      >{{item}}</text>
+    </view>
+  </view>
+</view>

@@ -166,6 +166,12 @@
   font-size: 26rpx; color: #444;
   background: #f3efe9; padding: 8rpx 20rpx; border-radius: 40rpx;
 }
+.rel-add {
+  padding: 22rpx 24rpx;
+  font-size: 26rpx;
+  color: #c0bab2;
+  text-align: center;
+}
 
 /* 时间线 */
 .tl-item {

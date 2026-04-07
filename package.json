@@ -8,6 +8,7 @@
     "vitest": "^3.2.4"
   },
   "dependencies": {
-    "china-area-data": "^5.0.1"
+    "china-area-data": "^5.0.1",
+    "tiny-pinyin": "^1.3.2"
   }
 }

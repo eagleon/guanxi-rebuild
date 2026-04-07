@@ -96,36 +96,34 @@
     </view>
   </block>
 
-  <!-- ── 家庭关系（有数据时显示） ── -->
-  <block wx:if="{{parents.length || spouses.length || siblings.length || descendants.length}}">
-    <text class="sec-title">家庭关系</text>
-    <view class="group-card">
-      <view wx:if="{{parents.length}}" class="rel-section">
-        <text class="rel-label">父母</text>
-        <view class="chip-row">
-          <view wx:for="{{parents}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
-        </view>
-      </view>
-      <view wx:if="{{spouses.length}}" class="rel-section">
-        <text class="rel-label">配偶</text>
-        <view class="chip-row">
-          <view wx:for="{{spouses}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
-        </view>
-      </view>
-      <view wx:if="{{siblings.length}}" class="rel-section">
-        <text class="rel-label">兄弟姐妹</text>
-        <view class="chip-row">
-          <view wx:for="{{siblings}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
-        </view>
-      </view>
-      <view wx:if="{{descendants.length}}" class="rel-section">
-        <text class="rel-label">后代</text>
-        <view class="chip-row">
-          <view wx:for="{{descendants}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
-        </view>
+  <text class="sec-title">家庭关系</text>
+  <view class="group-card">
+    <view wx:if="{{parents.length}}" class="rel-section">
+      <text class="rel-label">父母</text>
+      <view class="chip-row">
+        <view wx:for="{{parents}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
       </view>
     </view>
-  </block>
+    <view wx:if="{{spouses.length}}" class="rel-section">
+      <text class="rel-label">配偶</text>
+      <view class="chip-row">
+        <view wx:for="{{spouses}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+      </view>
+    </view>
+    <view wx:if="{{siblings.length}}" class="rel-section">
+      <text class="rel-label">兄弟姐妹</text>
+      <view class="chip-row">
+        <view wx:for="{{siblings}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+      </view>
+    </view>
+    <view wx:if="{{descendants.length}}" class="rel-section">
+      <text class="rel-label">后代</text>
+      <view class="chip-row">
+        <view wx:for="{{descendants}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+      </view>
+    </view>
+    <view class="rel-add" bindtap="openFamilyRelationPicker">＋ 添加家庭成员</view>
+  </view>
 
   <!-- ── 互动记录 ── -->
   <text class="sec-title">互动记录</text>
@@ -149,19 +147,19 @@
 </scroll-view>
 
 <view wx:if="{{optionPicker.show}}" class="bd-mask" bindtap="closeOptionPicker">
-  <view class="bd-sheet" catchtap>
+  <view class="bd-sheet" bindtap="noop">
     <view class="bd-header">
       <text class="bd-title">{{optionPicker.title}}</text>
       <text class="bd-subtitle">{{optionPicker.displayStr}}</text>
     </view>
     <picker-view
       class="bd-picker"
-      value="{{optionPicker.value}}"
+      value="{{optionPicker.value || [0]}}"
       bindchange="onOptionPickerChange"
       indicator-class="bd-indicator"
     >
       <picker-view-column>
-        <view wx:for="{{optionPicker.options}}" wx:key="label" class="bd-item">{{item.label}}</view>
+        <view wx:for="{{optionPicker.options || []}}" wx:key="label" class="bd-item">{{item.label}}</view>
       </picker-view-column>
     </picker-view>
     <view class="bd-actions">

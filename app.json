@@ -5,6 +5,7 @@
     "pages/graph/graph",
     "pages/search/search",
     "pages/contact-detail/contact-detail",
+    "pages/contact-picker/contact-picker",
     "pages/contact-edit/contact-edit",
     "pages/interaction-edit/interaction-edit"
   ],
