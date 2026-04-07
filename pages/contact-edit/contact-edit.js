@@ -1,6 +1,26 @@
 // pages/contact-edit/contact-edit.js
 const { contacts } = require('../../utils/db')
 const { formatFuzzyDate } = require('../../utils/date')
+const { DEFAULT_FOLLOW_REMINDERS, getFollowReminderLabel } = require('../../utils/follow-reminder')
+const {
+  buildHometownDisplay,
+  buildHometownPickerState,
+  getCityOptions,
+  getDistrictOptions
+} = require('../../utils/hometown')
+const {
+  DEGREE_OPTIONS,
+  YEAR_OPTIONS,
+  normalizeEducationItem,
+  normalizeEducationList,
+  buildEducationPayload
+} = require('./education')
+
+const GENDER_OPTIONS = [
+  { label: '未知', value: 'unknown' },
+  { label: '男', value: 'male' },
+  { label: '女', value: 'female' }
+]
 
 Page({
   data: {
@@ -16,26 +36,30 @@ Page({
       bio: '',
       education: [],
       birthday: { date: '', isLunar: false },
-      important_dates: [],
-      care_interval_days: null,
+      follow_reminder_date: '',
       birth_order: null
     },
     tagInput: '',
-    genderOptions: ['未知', '男', '女'],
-    genderValues: ['unknown', 'male', 'female'],
-    careOptions: ['不提醒', '7天', '14天', '30天', '90天', '180天'],
-    careValues: [null, 7, 14, 30, 90, 180],
+    genderOptions: GENDER_OPTIONS,
+    degreeOptions: DEGREE_OPTIONS,
+    educationYearOptions: YEAR_OPTIONS,
     avatar: '',
     avatarUploading: false,
     saving: false,
+    genderDisplay: '未知',
+    hometownPicker: { show: false, value: [0, 0, 0], displayStr: '', provinceOptions: [], cityOptions: [], districtOptions: [] },
     birthdayDisplay: '',
     bdPicker: { show: false, value: [3, 0], hasYear: false, isLunar: false, displayStr: '' },
+    optionPicker: { show: false, title: '', value: [0], displayStr: '', options: [], target: '', meta: {} },
     bdYearList: [],
     bdMonthList: ['01月','02月','03月','04月','05月','06月','07月','08月','09月','10月','11月','12月'],
-    bdDayList: []
+    bdDayList: [],
+    followReminderOptions: [],
+    followReminderLoading: false
   },
 
   async onLoad(options) {
+    this.loadFollowReminderOptions()
     if (options.id) {
       this.setData({ isEdit: true, contactId: options.id })
       try {
@@ -53,13 +77,14 @@ Page({
             bio: typeof c.bio === 'string' ? c.bio
               : Array.isArray(c.notes) ? c.notes.map(n => n.key + '：' + n.value).join('\n')
               : '',
-            education: c.education || [],
+            education: normalizeEducationList(c.education),
             birthday: bd,
-            important_dates: c.important_dates || [],
-            care_interval_days: c.care_interval_days !== undefined ? c.care_interval_days : null,
+            follow_reminder_date: c.follow_reminder_date || '',
             birth_order: c.birth_order || null
           },
           avatar: c.avatar || '',
+          genderDisplay: this.getGenderLabel(c.gender || 'unknown'),
+          hometownPicker: { ...buildHometownPickerState(c.hometown || ''), show: false },
           birthdayDisplay: formatFuzzyDate(bd.date, bd.isLunar)
         })
         wx.setNavigationBarTitle({ title: '编辑联系人' })
@@ -68,8 +93,21 @@ Page({
         wx.navigateBack()
       }
     } else {
+      this.setData({ hometownPicker: { ...buildHometownPickerState(''), show: false } })
       wx.setNavigationBarTitle({ title: '新建联系人' })
     }
+  },
+
+  onShow() {
+    this.loadFollowReminderOptions()
+  },
+
+  loadFollowReminderOptions() {
+    let opts = wx.getStorageSync('followReminderDates')
+    if (!Array.isArray(opts) || !opts.length) {
+      opts = DEFAULT_FOLLOW_REMINDERS
+    }
+    this.setData({ followReminderOptions: opts })
   },
 
   onInput(e) {
@@ -81,14 +119,152 @@ Page({
     this.setData({ [`form.${field}`]: value })
   },
 
-  onGenderChange(e) {
-    const val = this.data.genderValues[e.detail.value]
-    this.setData({ 'form.gender': val })
+  getGenderLabel(value) {
+    const found = (this.data.genderOptions || []).find(item => item.value === value)
+    return found ? found.label : '未知'
   },
 
-  onCareChange(e) {
-    const val = this.data.careValues[e.detail.value]
-    this.setData({ 'form.care_interval_days': val })
+  openHometownPicker() {
+    this.setData({
+      hometownPicker: {
+        ...buildHometownPickerState(this.data.form.hometown),
+        show: true
+      }
+    })
+  },
+
+  closeHometownPicker() {
+    this.setData({ 'hometownPicker.show': false })
+  },
+
+  onHometownPickerChange(e) {
+    const prevValue = this.data.hometownPicker.value || [0, 0, 0]
+    let [provinceIndex, cityIndex, districtIndex] = e.detail.value
+    const provinceOptions = this.data.hometownPicker.provinceOptions || []
+    const provinceCode = provinceOptions[provinceIndex] ? provinceOptions[provinceIndex].value : ''
+
+    if (provinceIndex !== prevValue[0]) {
+      cityIndex = 0
+      districtIndex = 0
+    }
+
+    const cityOptions = getCityOptions(provinceCode)
+    const cityCode = cityOptions[cityIndex] ? cityOptions[cityIndex].value : ''
+
+    if (cityIndex !== prevValue[1]) {
+      districtIndex = 0
+    }
+
+    const districtOptions = getDistrictOptions(cityCode)
+    if (districtIndex >= districtOptions.length) {
+      districtIndex = 0
+    }
+
+    const value = [provinceIndex, cityIndex, districtIndex]
+    const displayStr = buildHometownDisplay(provinceOptions, cityOptions, districtOptions, value)
+    this.setData({
+      hometownPicker: {
+        ...this.data.hometownPicker,
+        value,
+        cityOptions,
+        districtOptions,
+        displayStr
+      }
+    })
+  },
+
+  confirmHometownPicker() {
+    const { provinceOptions, cityOptions, districtOptions, value } = this.data.hometownPicker
+    const hometown = buildHometownDisplay(provinceOptions, cityOptions, districtOptions, value)
+    this.setData({
+      'form.hometown': hometown,
+      'hometownPicker.show': false,
+      'hometownPicker.displayStr': hometown
+    })
+  },
+
+  openOptionPicker({ title, options, selectedValue, target, meta = {} }) {
+    const idx = options.findIndex(item => item.value === selectedValue)
+    const value = [idx >= 0 ? idx : 0]
+    const picked = options[value[0]]
+    this.setData({
+      optionPicker: {
+        show: true,
+        title,
+        options,
+        target,
+        meta,
+        value,
+        displayStr: picked ? picked.label : ''
+      }
+    })
+  },
+
+  closeOptionPicker() {
+    this.setData({ 'optionPicker.show': false })
+  },
+
+  onOptionPickerChange(e) {
+    const value = e.detail.value
+    const picked = this.data.optionPicker.options[value[0]]
+    this.setData({
+      'optionPicker.value': value,
+      'optionPicker.displayStr': picked ? picked.label : ''
+    })
+  },
+
+  confirmOptionPicker() {
+    const { optionPicker } = this.data
+    const picked = optionPicker.options[optionPicker.value[0]]
+    if (!picked) {
+      this.closeOptionPicker()
+      return
+    }
+
+    if (optionPicker.target === 'gender') {
+      this.setData({
+        'form.gender': picked.value,
+        genderDisplay: picked.label,
+        'optionPicker.show': false
+      })
+      return
+    }
+
+    if (optionPicker.target === 'focus') {
+      this.setData({
+        'form.follow_reminder_date': picked.value,
+        'optionPicker.show': false
+      })
+      return
+    }
+
+    if (optionPicker.target === 'education_degree') {
+      const { index } = optionPicker.meta
+      this.setData({
+        [`form.education[${index}].degree`]: picked.value,
+        [`form.education[${index}].degreeIndex`]: optionPicker.value[0],
+        'optionPicker.show': false
+      })
+      return
+    }
+
+    if (optionPicker.target === 'education_year') {
+      const { index, field, indexField } = optionPicker.meta
+      this.setData({
+        [`form.education[${index}].${field}`]: picked.value,
+        [`form.education[${index}].${indexField}`]: optionPicker.value[0],
+        'optionPicker.show': false
+      })
+    }
+  },
+
+  openGenderPicker() {
+    this.openOptionPicker({
+      title: '选择性别',
+      options: this.data.genderOptions,
+      selectedValue: this.data.form.gender,
+      target: 'gender'
+    })
   },
 
   onTagInput(e) {
@@ -113,7 +289,7 @@ Page({
 
   addEducation() {
     this.setData({
-      'form.education': [...this.data.form.education, { school: '', degree: '', year_start: null, year_end: null }]
+      'form.education': [...this.data.form.education, normalizeEducationItem()]
     })
   },
 
@@ -124,6 +300,32 @@ Page({
       value = value ? parseInt(value, 10) : null
     }
     this.setData({ [`form.education[${index}].${field}`]: value })
+  },
+
+  openEducationDegreePicker(e) {
+    const { index } = e.currentTarget.dataset
+    const item = this.data.form.education[index] || {}
+    this.openOptionPicker({
+      title: '选择学历/阶段',
+      options: this.data.degreeOptions.map(option => ({ label: option, value: option })),
+      selectedValue: item.degree,
+      target: 'education_degree',
+      meta: { index }
+    })
+  },
+
+  openEducationYearPicker(e) {
+    const { index, field } = e.currentTarget.dataset
+    const item = this.data.form.education[index] || {}
+    const selectedValue = item[field]
+    const indexField = field === 'year_start' ? 'yearStartIndex' : 'yearEndIndex'
+    this.openOptionPicker({
+      title: field === 'year_start' ? '选择入学年份' : '选择毕业年份',
+      options: this.data.educationYearOptions.map(option => ({ label: option, value: parseInt(option, 10) })),
+      selectedValue,
+      target: 'education_year',
+      meta: { index, field, indexField }
+    })
   },
 
   removeEducation(e) {
@@ -228,22 +430,19 @@ Page({
     })
   },
 
-  addImportantDate() {
-    this.setData({
-      'form.important_dates': [...this.data.form.important_dates, { label: '', date: '', isLunar: false }]
+  async onFocusTap() {
+    const options = this.data.followReminderOptions || []
+    if (!options.length) return
+    this.openOptionPicker({
+      title: '选择关注提醒',
+      options,
+      selectedValue: this.data.form.follow_reminder_date,
+      target: 'focus'
     })
   },
 
-  onImportantDateChange(e) {
-    const { index, field } = e.currentTarget.dataset
-    this.setData({ [`form.important_dates[${index}].${field}`]: e.detail.value })
-  },
-
-  removeImportantDate(e) {
-    const idx = e.currentTarget.dataset.index
-    const dates = [...this.data.form.important_dates]
-    dates.splice(idx, 1)
-    this.setData({ 'form.important_dates': dates })
+  getReminderLabel(value) {
+    return getFollowReminderLabel(this.data.followReminderOptions || [], value)
   },
 
   chooseAvatar() {
@@ -287,12 +486,20 @@ Page({
     }
     this.setData({ saving: true })
     try {
+      const payload = {
+        ...form,
+        education: buildEducationPayload(form.education),
+        follow_reminder_date: form.follow_reminder_date,
+        avatar: this.data.avatar
+      }
+      delete payload.important_dates
+      delete payload.care_interval_days
+
       if (isEdit) {
-        await contacts.update(contactId, { ...form, avatar: this.data.avatar })
+        await contacts.update(contactId, payload)
       } else {
         await contacts.create({
-          ...form,
-          avatar: this.data.avatar,
+          ...payload,
           photos: [],
           parent_id: null,
           last_interaction_at: null

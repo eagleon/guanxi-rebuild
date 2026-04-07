@@ -1,0 +1,13 @@
+{
+  "name": "guanxi",
+  "private": true,
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "vitest": "^3.2.4"
+  },
+  "dependencies": {
+    "china-area-data": "^5.0.1"
+  }
+}

@@ -1,6 +1,7 @@
 // pages/contact-detail/contact-detail.js
 const { contacts, interactions, relationships } = require('../../utils/db')
 const { formatFuzzyDate } = require('../../utils/date')
+const { DEFAULT_FOLLOW_REMINDERS, getFollowReminderLabel } = require('../../utils/follow-reminder')
 
 Page({
   data: {
@@ -13,16 +14,28 @@ Page({
     relationships: [],
     educationList: [],
     heroImage: '',
+    followReminderOptions: [],
+    optionPicker: { show: false, title: '', value: [0], displayStr: '', options: [] },
     loading: true
   },
 
   async onLoad(options) {
     this.contactId = options.id
+    this.loadFollowReminderOptions()
     await this.loadData()
   },
 
   async onShow() {
+    this.loadFollowReminderOptions()
     if (this.contactId) await this.loadData()
+  },
+
+  loadFollowReminderOptions() {
+    let opts = wx.getStorageSync('followReminderDates')
+    if (!Array.isArray(opts) || !opts.length) {
+      opts = DEFAULT_FOLLOW_REMINDERS
+    }
+    this.setData({ followReminderOptions: opts })
   },
 
   async loadData() {
@@ -152,6 +165,57 @@ Page({
 
   goEdit() {
     wx.navigateTo({ url: `/pages/contact-edit/contact-edit?id=${this.contactId}` })
+  },
+
+  getReminderLabel(value) {
+    return getFollowReminderLabel(this.data.followReminderOptions || [], value)
+  },
+
+  openFocusPicker() {
+    const options = this.data.followReminderOptions || []
+    if (!options.length) return
+    const idx = options.findIndex(item => item.value === (this.data.contact && this.data.contact.follow_reminder_date))
+    const value = [idx >= 0 ? idx : 0]
+    const picked = options[value[0]]
+    this.setData({
+      optionPicker: {
+        show: true,
+        title: '选择关注提醒',
+        options,
+        value,
+        displayStr: picked ? picked.label : ''
+      }
+    })
+  },
+
+  closeOptionPicker() {
+    this.setData({ 'optionPicker.show': false })
+  },
+
+  onOptionPickerChange(e) {
+    const value = e.detail.value
+    const picked = this.data.optionPicker.options[value[0]]
+    this.setData({
+      'optionPicker.value': value,
+      'optionPicker.displayStr': picked ? picked.label : ''
+    })
+  },
+
+  async confirmOptionPicker() {
+    const picked = this.data.optionPicker.options[this.data.optionPicker.value[0]]
+    if (!picked || !this.data.contact) {
+      this.closeOptionPicker()
+      return
+    }
+    try {
+      await contacts.update(this.contactId, { follow_reminder_date: picked.value })
+      this.setData({
+        'contact.follow_reminder_date': picked.value,
+        'optionPicker.show': false
+      })
+    } catch (err) {
+      wx.showToast({ title: '设置失败', icon: 'none' })
+    }
   },
 
   goContact(e) {

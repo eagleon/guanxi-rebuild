@@ -13,16 +13,22 @@
       <view class="tex-ring tex-ring-4"></view>
       <view class="tex-initial-wrap">
         <text class="tex-initial">{{form.name ? form.name[0] : '?'}}</text>
-        <view class="avatar-badge" bindtap="chooseAvatar">＋</view>
       </view>
     </view>
     <!-- 渐变叠层 -->
     <view class="hero-gradient"></view>
-    <!-- 有头像时的上传徽章（固定右下角） -->
-    <view wx:if="{{avatar}}" class="avatar-badge avatar-badge-photo" bindtap="chooseAvatar">＋</view>
+    <view class="hero-media-action" bindtap="chooseAvatar">修改头像</view>
     <!-- 信息叠层 -->
     <view class="hero-info">
-      <text class="hi-name {{form.name ? '' : 'hi-name-ph'}}">{{form.name || '未填写姓名'}}</text>
+      <view class="hi-name-row">
+        <text class="hi-name {{form.name ? '' : 'hi-name-ph'}}">{{form.name || '未填写姓名'}}</text>
+        <view class="focus-btn" bindtap="onFocusTap">
+          <text>关注</text>
+          <text class="focus-reminder" wx:if="{{form.follow_reminder_date}}">
+            {{getReminderLabel(form.follow_reminder_date)}}
+          </text>
+        </view>
+      </view>
       <text class="hi-rel" wx:if="{{form.relationship}}">{{form.relationship}}</text>
     </view>
   </view>
@@ -38,22 +44,23 @@
       <text class="ef-label">昵称</text>
       <input class="ef-input" placeholder="留空表示无昵称" value="{{form.nickname}}" data-field="nickname" bindinput="onInput" />
     </view>
-    <view class="ef-cell">
+    <view class="ef-cell" bindtap="openGenderPicker">
       <text class="ef-cell-label">性别</text>
-      <picker range="{{genderOptions}}" bindchange="onGenderChange">
-        <view class="ef-cell-right">
-          <text class="ef-cell-val">{{genderOptions[genderValues.indexOf(form.gender)]}}</text>
-          <text class="ef-cell-arrow">›</text>
-        </view>
-      </picker>
+      <view class="ef-cell-right">
+        <text class="ef-cell-val {{form.gender && form.gender !== 'unknown' ? '' : 'ef-cell-ph'}}">{{genderDisplay}}</text>
+        <text class="ef-cell-arrow">›</text>
+      </view>
     </view>
     <view class="ef-row">
       <text class="ef-label">与我的关系</text>
       <input class="ef-input" placeholder="如：大学最好的朋友" value="{{form.relationship}}" data-field="relationship" bindinput="onInput" />
     </view>
-    <view class="ef-row">
-      <text class="ef-label">籍贯</text>
-      <input class="ef-input" placeholder="如：北京" value="{{form.hometown}}" data-field="hometown" bindinput="onInput" />
+    <view class="ef-cell" bindtap="openHometownPicker">
+      <text class="ef-cell-label">籍贯</text>
+      <view class="ef-cell-right">
+        <text class="ef-cell-val {{form.hometown ? '' : 'ef-cell-ph'}}">{{form.hometown || '请选择省 / 市 / 区'}}</text>
+        <text class="ef-cell-arrow">›</text>
+      </view>
     </view>
     <view class="ef-row">
       <text class="ef-label">排行（兄弟姐妹中，1=最大）</text>
@@ -88,29 +95,6 @@
     </view>
   </view>
 
-  <!-- ── 重要日期 ── -->
-  <text class="sec-title">重要日期</text>
-  <view class="group-card">
-    <view wx:for="{{form.important_dates}}" wx:key="index" class="entry-sep">
-      <view class="ef-row">
-        <text class="ef-label">日期名称</text>
-        <input class="ef-input" placeholder="如：结婚纪念日" value="{{item.label}}" data-index="{{index}}" data-field="label" bindinput="onImportantDateChange" />
-      </view>
-      <view class="ef-row">
-        <text class="ef-label">日期</text>
-        <input class="ef-input" placeholder="YYYY-MM-DD" value="{{item.date}}" data-index="{{index}}" data-field="date" bindinput="onImportantDateChange" />
-      </view>
-      <view class="ef-cell">
-        <text class="ef-cell-label">农历</text>
-        <view class="ef-cell-right">
-          <switch checked="{{item.isLunar}}" data-index="{{index}}" data-field="isLunar" bindchange="onImportantDateChange" color="#1a1a1a" />
-          <view class="btn-danger" data-index="{{index}}" bindtap="removeImportantDate">删除</view>
-        </view>
-      </view>
-    </view>
-    <view class="btn-outline" bindtap="addImportantDate">＋ 添加重要日期</view>
-  </view>
-
   <!-- ── 简介 ── -->
   <text class="sec-title">简介</text>
   <view class="group-card">
@@ -137,13 +121,22 @@
       </view>
       <view class="ef-row">
         <text class="ef-label">学历/阶段</text>
-        <input class="ef-input" placeholder="如：本科、高中" value="{{item.degree}}" data-index="{{index}}" data-field="degree" bindinput="onEducationChange" />
+        <view class="ef-cell-right education-degree-picker" data-index="{{index}}" bindtap="openEducationDegreePicker">
+          <text class="ef-cell-val {{item.degree ? '' : 'ef-cell-ph'}}">{{item.degree || '请选择学历/阶段'}}</text>
+          <text class="ef-cell-arrow">›</text>
+        </view>
       </view>
       <view class="ef-cell">
         <view style="display:flex;align-items:center;gap:12rpx;flex:1">
-          <input class="ef-input" style="width:120rpx" type="number" placeholder="入学年份" value="{{item.year_start}}" data-index="{{index}}" data-field="year_start" bindinput="onEducationChange" />
+          <view class="ef-cell-right education-year-picker" data-index="{{index}}" data-field="year_start" bindtap="openEducationYearPicker">
+            <text class="ef-cell-val {{item.year_start ? '' : 'ef-cell-ph'}}">{{item.year_start ? item.year_start + '年' : '请选择入学年份'}}</text>
+            <text class="ef-cell-arrow">›</text>
+          </view>
           <text style="color:#c0bab2">–</text>
-          <input class="ef-input" style="width:120rpx" type="number" placeholder="毕业年份" value="{{item.year_end}}" data-index="{{index}}" data-field="year_end" bindinput="onEducationChange" />
+          <view class="ef-cell-right education-year-picker" data-index="{{index}}" data-field="year_end" bindtap="openEducationYearPicker">
+            <text class="ef-cell-val {{item.year_end ? '' : 'ef-cell-ph'}}">{{item.year_end ? item.year_end + '年' : '请选择毕业年份'}}</text>
+            <text class="ef-cell-arrow">›</text>
+          </view>
         </view>
         <view class="btn-danger" data-index="{{index}}" bindtap="removeEducation">删除</view>
       </view>
@@ -151,25 +144,63 @@
     <view class="btn-outline" bindtap="addEducation">＋ 添加教育经历</view>
   </view>
 
-  <!-- ── 关系养护 ── -->
-  <text class="sec-title">关系养护</text>
-  <view class="group-card">
-    <view class="ef-cell">
-      <text class="ef-cell-label">联系提醒间隔</text>
-      <picker range="{{careOptions}}" bindchange="onCareChange">
-        <view class="ef-cell-right">
-          <text class="ef-cell-val">{{careOptions[careValues.indexOf(form.care_interval_days)]}}</text>
-          <text class="ef-cell-arrow">›</text>
-        </view>
-      </picker>
-    </view>
-  </view>
-
   <view class="save-btn {{saving ? 'disabled' : ''}}" bindtap="save">
     {{saving ? '保存中…' : '保存'}}
   </view>
 
 </scroll-view>
+
+<view wx:if="{{hometownPicker.show}}" class="bd-mask" bindtap="closeHometownPicker">
+  <view class="bd-sheet" catchtap>
+    <view class="bd-header">
+      <text class="bd-title">选择籍贯</text>
+      <text class="bd-subtitle">{{hometownPicker.displayStr || '请选择省 / 市 / 区'}}</text>
+    </view>
+    <picker-view
+      class="bd-picker"
+      value="{{hometownPicker.value}}"
+      bindchange="onHometownPickerChange"
+      indicator-class="bd-indicator"
+    >
+      <picker-view-column>
+        <view wx:for="{{hometownPicker.provinceOptions}}" wx:key="value" class="bd-item">{{item.label}}</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view wx:for="{{hometownPicker.cityOptions}}" wx:key="value" class="bd-item">{{item.label}}</view>
+      </picker-view-column>
+      <picker-view-column>
+        <view wx:for="{{hometownPicker.districtOptions}}" wx:key="value" class="bd-item">{{item.label}}</view>
+      </picker-view-column>
+    </picker-view>
+    <view class="bd-actions">
+      <view class="bd-cancel" bindtap="closeHometownPicker">取消</view>
+      <view class="bd-confirm" bindtap="confirmHometownPicker">确定</view>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{optionPicker.show}}" class="bd-mask" bindtap="closeOptionPicker">
+  <view class="bd-sheet" catchtap>
+    <view class="bd-header">
+      <text class="bd-title">{{optionPicker.title}}</text>
+      <text class="bd-subtitle">{{optionPicker.displayStr}}</text>
+    </view>
+    <picker-view
+      class="bd-picker"
+      value="{{optionPicker.value}}"
+      bindchange="onOptionPickerChange"
+      indicator-class="bd-indicator"
+    >
+      <picker-view-column>
+        <view wx:for="{{optionPicker.options}}" wx:key="label" class="bd-item">{{item.label}}</view>
+      </picker-view-column>
+    </picker-view>
+    <view class="bd-actions">
+      <view class="bd-cancel" bindtap="closeOptionPicker">取消</view>
+      <view class="bd-confirm" bindtap="confirmOptionPicker">确定</view>
+    </view>
+  </view>
+</view>
 
 <!-- 生日滚轮选择器（fixed 层，在 scroll-view 外） -->
 <view wx:if="{{bdPicker.show}}" class="bd-mask" bindtap="closeBirthdayPicker">

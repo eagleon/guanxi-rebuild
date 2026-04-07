@@ -21,7 +21,15 @@
     <view class="hero-edit" bindtap="goEdit">···</view>
     <!-- 信息叠层 -->
     <view class="hero-info">
-      <text class="hi-name">{{contact.name}}</text>
+      <view class="hi-name-row">
+        <text class="hi-name">{{contact.name}}</text>
+        <view class="focus-btn" bindtap="openFocusPicker">
+          <text>关注</text>
+          <text class="focus-reminder" wx:if="{{contact.follow_reminder_date}}">
+            {{getReminderLabel(contact.follow_reminder_date)}}
+          </text>
+        </view>
+      </view>
       <text class="hi-rel" wx:if="{{contact.relationship}}">{{contact.relationship}}</text>
       <view class="hi-tags" wx:if="{{contact.tags && contact.tags.length}}">
         <text wx:for="{{contact.tags}}" wx:key="*this" class="hi-tag">{{item}}</text>
@@ -139,3 +147,26 @@
   </view>
 
 </scroll-view>
+
+<view wx:if="{{optionPicker.show}}" class="bd-mask" bindtap="closeOptionPicker">
+  <view class="bd-sheet" catchtap>
+    <view class="bd-header">
+      <text class="bd-title">{{optionPicker.title}}</text>
+      <text class="bd-subtitle">{{optionPicker.displayStr}}</text>
+    </view>
+    <picker-view
+      class="bd-picker"
+      value="{{optionPicker.value}}"
+      bindchange="onOptionPickerChange"
+      indicator-class="bd-indicator"
+    >
+      <picker-view-column>
+        <view wx:for="{{optionPicker.options}}" wx:key="label" class="bd-item">{{item.label}}</view>
+      </picker-view-column>
+    </picker-view>
+    <view class="bd-actions">
+      <view class="bd-cancel" bindtap="closeOptionPicker">取消</view>
+      <view class="bd-confirm" bindtap="confirmOptionPicker">确定</view>
+    </view>
+  </view>
+</view>

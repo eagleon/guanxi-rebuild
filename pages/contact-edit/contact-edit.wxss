@@ -38,20 +38,6 @@
   display: block;
 }
 
-/* 头像上传徽章（无头像时，挂在首字右下角） */
-.avatar-badge {
-  position: absolute; bottom: 0; right: -24rpx;
-  width: 48rpx; height: 48rpx; border-radius: 50%;
-  background: rgba(0,0,0,0.45);
-  border: 3rpx solid rgba(255,255,255,0.5);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 28rpx; color: #fff;
-}
-/* 有头像时，徽章固定在英雄区右下 */
-.avatar-badge-photo {
-  position: absolute; bottom: 24rpx; right: 32rpx;
-}
-
 .hero-gradient {
   position: absolute; inset: 0;
   background: linear-gradient(to bottom,
@@ -63,12 +49,46 @@
   );
 }
 
+.hero-media-action {
+  position: absolute;
+  top: 24rpx;
+  right: 32rpx;
+  padding: 12rpx 24rpx;
+  background: rgba(255,255,255,0.68);
+  color: #444;
+  border-radius: 999rpx;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+}
+.focus-btn {
+  padding: 12rpx 28rpx;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  border-radius: 999rpx;
+  font-size: 28rpx;
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.focus-reminder {
+  font-size: 22rpx;
+  opacity: 0.85;
+}
+
 .hero-info {
   position: absolute; bottom: 24rpx; left: 32rpx; right: 32rpx;
+}
+.hi-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
 }
 .hi-name {
   font-size: 44rpx; font-weight: 800; color: #111;
   letter-spacing: -1rpx; display: block;
+  flex: 1;
+  min-width: 0;
 }
 .hi-name-ph { color: #ccc; }
 .hi-rel { font-size: 24rpx; color: #666; margin-top: 6rpx; display: block; }
@@ -117,6 +137,14 @@
 .ef-cell-val  { font-size: 30rpx; color: #bbb; }
 .ef-cell-ph   { color: #ccc; }
 .ef-cell-arrow { font-size: 34rpx; color: #bbb; line-height: 1; }
+.education-degree-picker {
+  width: 100%;
+  justify-content: space-between;
+}
+.education-year-picker {
+  min-width: 176rpx;
+  justify-content: space-between;
+}
 
 /* 标签 */
 .tag-chips {
@@ -139,7 +167,7 @@
   border-radius: 8rpx; font-size: 26rpx; flex-shrink: 0;
 }
 
-/* 条目分隔（重要日期 / 教育经历）*/
+/* 条目分隔（教育经历）*/
 .entry-sep { border-bottom: 2rpx solid #f5f1ec; }
 
 /* ＋ 添加按钮 */
