@@ -36,5 +36,9 @@ Page({
   addInteraction(e) {
     const { id } = e.currentTarget.dataset
     wx.navigateTo({ url: `/pages/interaction-edit/interaction-edit?contactId=${id}` })
+  },
+
+  goSearch() {
+    wx.navigateTo({ url: '/pages/search/search' })
   }
 })

@@ -19,9 +19,9 @@
       data-id="{{item._id}}"
       bindtap="goDetail"
     >
-      <view class="avatar {{item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : ''}}">
+      <view class="avatar {{item.avatar ? (item.gender === 'male' ? 'male' : item.gender === 'female' ? 'female' : '') : item.surnameTone}}">
         <image wx:if="{{item.avatar}}" src="{{item.avatar}}" mode="aspectFill" />
-        <text wx:else>{{item.name.slice(0,1)}}</text>
+        <text wx:else>{{item.surnameInitial}}</text>
       </view>
       <view class="info">
         <text class="name">{{item.name}}</text>

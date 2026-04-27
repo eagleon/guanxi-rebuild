@@ -1,0 +1,84 @@
+.page { min-height: 100vh; background: var(--color-bg); padding: 24rpx var(--spacing-page) 48rpx; }
+
+.group-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+.section {
+  padding: 28rpx 24rpx;
+}
+.section-title {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+.section-desc {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  line-height: 1.7;
+  color: var(--color-secondary);
+}
+.section-top-line {
+  border-top: 1rpx solid #f1ede7;
+}
+.interval-list {
+  padding: 0 24rpx 8rpx;
+}
+.interval-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16rpx;
+  padding: 24rpx 0;
+  border-top: 1rpx solid #f5f1ec;
+}
+.interval-item:first-child {
+  border-top: none;
+}
+.interval-label {
+  font-size: 30rpx;
+  color: var(--color-primary);
+}
+.interval-remove {
+  font-size: 26rpx;
+  color: #c27e72;
+}
+.input-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: 20rpx;
+}
+.days-input {
+  flex: 1;
+  min-width: 0;
+  height: 84rpx;
+  padding: 0 28rpx;
+  border-radius: 999rpx;
+  background: #f7f2eb;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}
+.primary-btn {
+  padding: 0 28rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 999rpx;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+.ghost-btn {
+  margin-top: 20rpx;
+  height: 84rpx;
+  line-height: 84rpx;
+  border-radius: 999rpx;
+  background: #f3efe9;
+  color: var(--color-primary);
+  font-size: 28rpx;
+  text-align: center;
+}

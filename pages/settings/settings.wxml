@@ -1,0 +1,28 @@
+<view class="page">
+  <view class="group-card">
+    <view class="section">
+      <text class="section-title">关注提醒间隔</text>
+      <text class="section-desc">联系人里的“关注”会读取这里的列表，并支持多选保存。</text>
+    </view>
+    <view class="interval-list">
+      <view wx:for="{{reminderOptions}}" wx:key="value" class="interval-item">
+        <text class="interval-label">{{item.label}}</text>
+        <text class="interval-remove" data-value="{{item.value}}" bindtap="removeReminderOption">删除</text>
+      </view>
+    </view>
+    <view class="section section-top-line">
+      <text class="section-title">新增提醒间隔</text>
+      <view class="input-row">
+        <input
+          class="days-input"
+          type="number"
+          placeholder="输入天数，如 14"
+          value="{{reminderDaysInput}}"
+          bindinput="onReminderDaysInput"
+        />
+        <view class="primary-btn" bindtap="addReminderOption">添加</view>
+      </view>
+      <view class="ghost-btn" bindtap="resetReminderOptions">恢复默认</view>
+    </view>
+  </view>
+</view>

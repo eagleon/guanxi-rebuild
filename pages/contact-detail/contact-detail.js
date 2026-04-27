@@ -1,11 +1,23 @@
 // pages/contact-detail/contact-detail.js
 const { contacts, interactions, relationships } = require('../../utils/db')
 const { formatFuzzyDate } = require('../../utils/date')
-const { DEFAULT_FOLLOW_REMINDERS, getFollowReminderLabel } = require('../../utils/follow-reminder')
+const {
+  DEFAULT_FOLLOW_REMINDERS,
+  normalizeFollowReminderOptions,
+  normalizeFollowReminderValues,
+  buildFollowReminderSelectionState,
+  hasFollowReminderSelection,
+  serializeFollowReminderPayload
+} = require('../../utils/follow-reminder')
 const { FAMILY_RELATION_OPTIONS, FAMILY_ACTION_OPTIONS } = require('../../utils/family')
+const { buildContactGallery } = require('../../utils/contact-media')
 
 function createDefaultOptionPicker() {
   return { show: false, title: '', value: [0], displayStr: '', options: [], target: '', meta: {} }
+}
+
+function createDefaultMultiOptionPicker() {
+  return { show: false, title: '', options: [], selectedValues: [], selectedMap: {}, displayStr: '' }
 }
 
 Page({
@@ -18,9 +30,12 @@ Page({
     descendants: [],
     relationships: [],
     educationList: [],
-    heroImage: '',
+    photoGallery: [],
     followReminderOptions: [],
+    followReminderDisplay: '',
+    followReminderSelected: false,
     optionPicker: createDefaultOptionPicker(),
+    multiOptionPicker: createDefaultMultiOptionPicker(),
     pendingFamilyRelationType: '',
     loading: true
   },
@@ -37,11 +52,15 @@ Page({
   },
 
   loadFollowReminderOptions() {
-    let opts = wx.getStorageSync('followReminderDates')
-    if (!Array.isArray(opts) || !opts.length) {
-      opts = DEFAULT_FOLLOW_REMINDERS
-    }
-    this.setData({ followReminderOptions: opts })
+    const stored = wx.getStorageSync('followReminderDates')
+    const followReminderOptions = normalizeFollowReminderOptions(
+      Array.isArray(stored) && stored.length ? stored : DEFAULT_FOLLOW_REMINDERS
+    )
+    this.setData({
+      followReminderOptions,
+      followReminderDisplay: buildFollowReminderSelectionState(followReminderOptions, this.data.contact || {}).displayStr,
+      followReminderSelected: hasFollowReminderSelection(this.data.contact || {})
+    })
   },
 
   async loadData() {
@@ -59,6 +78,7 @@ Page({
       c.tags = Array.isArray(c.tags) ? c.tags : []
       c.photos = Array.isArray(c.photos) ? c.photos : []
       c.education = Array.isArray(c.education) ? c.education : []
+      c.follow_reminder_dates = normalizeFollowReminderValues(c)
       c.avatarInitial = c.name ? c.name[0] : '?'
       if (c.birthday && c.birthday.date) {
         c.birthdayDisplay = formatFuzzyDate(c.birthday.date, c.birthday.isLunar)
@@ -84,9 +104,6 @@ Page({
         if (yearFrom) parts.push(`${yearFrom}–${yearTo}`)
         return { ...edu, meta: parts.join(' · ') }
       })
-
-      // 英雄图：取 photos[0]，无图时为空字符串
-      const heroImage = c.photos.length ? c.photos[0] : ''
 
       // 预处理互动记录日期，WXML 不支持直接调用 Page 方法
       const processedInteractions = (iRes.data || []).map(item => ({
@@ -163,12 +180,15 @@ Page({
         return result
       }
       const descendants = flattenDescendants((descRes.result && descRes.result.descendants) || [])
+      const photoGallery = buildContactGallery(c)
 
       // 非家庭关系（用于"其他关系"区块，本期暂不展示，但存入 data 备用）
       const otherRels = rels.filter(r => !PARENT_LABELS.includes(r.label) && !SPOUSE_LABELS.includes(r.label))
 
       this.setData({
         contact: { ...c, notesText },
+        followReminderDisplay: buildFollowReminderSelectionState(this.data.followReminderOptions, c).displayStr,
+        followReminderSelected: hasFollowReminderSelection(c),
         interactionList: processedInteractions,
         parents,
         spouses,
@@ -176,7 +196,7 @@ Page({
         descendants,
         relationships: otherRels,
         educationList,
-        heroImage,
+        photoGallery,
         loading: false
       })
     } catch (e) {
@@ -190,27 +210,62 @@ Page({
     wx.navigateTo({ url: `/pages/contact-edit/contact-edit?id=${this.contactId}` })
   },
 
-  getReminderLabel(value) {
-    return getFollowReminderLabel(this.data.followReminderOptions || [], value)
-  },
-
   openFocusPicker() {
     const options = this.data.followReminderOptions || []
+    const selectionState = buildFollowReminderSelectionState(options, this.data.contact || {})
     if (!options.length) return
-    const idx = options.findIndex(item => item.value === (this.data.contact && this.data.contact.follow_reminder_date))
-    const value = [idx >= 0 ? idx : 0]
-    const picked = options[value[0]]
     this.setData({
-      optionPicker: {
+      multiOptionPicker: {
         show: true,
         title: '选择关注提醒',
         options,
-        value,
-        displayStr: picked ? picked.label : '',
-        target: 'focus',
-        meta: {}
+        selectedValues: selectionState.selectedValues,
+        selectedMap: selectionState.selectedMap,
+        displayStr: selectionState.displayStr
       }
     })
+  },
+
+  closeMultiOptionPicker() {
+    this.setData({ multiOptionPicker: createDefaultMultiOptionPicker() })
+  },
+
+  toggleMultiOption(e) {
+    const { value } = e.currentTarget.dataset
+    const selectedValues = [...(this.data.multiOptionPicker.selectedValues || [])]
+    const idx = selectedValues.indexOf(value)
+    if (idx >= 0) {
+      selectedValues.splice(idx, 1)
+    } else {
+      selectedValues.push(value)
+    }
+    const selectionState = buildFollowReminderSelectionState(this.data.followReminderOptions, selectedValues)
+    this.setData({
+      'multiOptionPicker.selectedValues': selectionState.selectedValues,
+      'multiOptionPicker.selectedMap': selectionState.selectedMap,
+      'multiOptionPicker.displayStr': selectionState.displayStr
+    })
+  },
+
+  async confirmMultiOptionPicker() {
+    if (!this.data.contact) {
+      this.closeMultiOptionPicker()
+      return
+    }
+    const payload = serializeFollowReminderPayload(this.data.multiOptionPicker.selectedValues)
+    const selectionState = buildFollowReminderSelectionState(this.data.followReminderOptions, payload.follow_reminder_dates)
+    try {
+      await contacts.update(this.contactId, payload)
+      this.setData({
+        'contact.follow_reminder_dates': payload.follow_reminder_dates,
+        'contact.follow_reminder_date': payload.follow_reminder_date,
+        followReminderDisplay: selectionState.displayStr,
+        followReminderSelected: hasFollowReminderSelection(payload.follow_reminder_dates),
+        multiOptionPicker: createDefaultMultiOptionPicker()
+      })
+    } catch (err) {
+      wx.showToast({ title: '设置失败', icon: 'none' })
+    }
   },
 
   closeOptionPicker() {
@@ -262,15 +317,7 @@ Page({
       }
       return
     }
-    try {
-      await contacts.update(this.contactId, { follow_reminder_date: picked.value })
-      this.setData({
-        'contact.follow_reminder_date': picked.value,
-        optionPicker: createDefaultOptionPicker()
-      })
-    } catch (err) {
-      wx.showToast({ title: '设置失败', icon: 'none' })
-    }
+    this.closeOptionPicker()
   },
 
   openFamilyRelationPicker() {
@@ -312,7 +359,7 @@ Page({
 
   previewPhoto(e) {
     const { src } = e.currentTarget.dataset
-    const urls = this.data.contact.photos || []
+    const urls = (this.data.photoGallery || []).map(item => item.src)
     wx.previewImage({ current: src, urls: urls.length ? urls : [src] })
   },
 
@@ -355,7 +402,7 @@ Page({
   },
 
   async longPressPhoto(e) {
-    const { index } = e.currentTarget.dataset
+    const { photoIndex, isAvatar } = e.currentTarget.dataset
     const photos = [...(this.data.contact.photos || [])]
     let res
     try {
@@ -365,10 +412,16 @@ Page({
     }
     try {
       if (res.tapIndex === 0) {
-        await contacts.update(this.contactId, { avatar: photos[index] })
+        const avatar = isAvatar ? this.data.contact.avatar : photos[photoIndex]
+        if (!avatar) return
+        await contacts.update(this.contactId, { avatar })
       } else if (res.tapIndex === 1) {
-        photos.splice(index, 1)
-        await contacts.update(this.contactId, { photos })
+        if (isAvatar) {
+          await contacts.update(this.contactId, { avatar: '' })
+        } else {
+          photos.splice(photoIndex, 1)
+          await contacts.update(this.contactId, { photos })
+        }
       }
       await this.loadData()
     } catch (err) {

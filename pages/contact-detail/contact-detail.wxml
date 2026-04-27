@@ -5,9 +5,7 @@
 
   <!-- ── 英雄区 ── -->
   <view class="hero">
-    <!-- 有照片：全铺首图 -->
-    <image wx:if="{{heroImage}}" src="{{heroImage}}" mode="aspectFill" class="hero-img" />
-    <!-- 无照片：纹理占位 -->
+    <image wx:if="{{contact.avatar}}" src="{{contact.avatar}}" mode="aspectFill" class="hero-img" bindtap="previewAvatar" />
     <view wx:else class="hero-texture">
       <view class="tex-ring tex-ring-1"></view>
       <view class="tex-ring tex-ring-2"></view>
@@ -24,10 +22,7 @@
       <view class="hi-name-row">
         <text class="hi-name">{{contact.name}}</text>
         <view class="focus-btn" bindtap="openFocusPicker">
-          <text>关注</text>
-          <text class="focus-reminder" wx:if="{{contact.follow_reminder_date}}">
-            {{getReminderLabel(contact.follow_reminder_date)}}
-          </text>
+          <text>{{followReminderSelected ? '已关注' : '关注'}}</text>
         </view>
       </view>
       <text class="hi-rel" wx:if="{{contact.relationship}}">{{contact.relationship}}</text>
@@ -71,15 +66,17 @@
   <view class="group-card">
     <view class="photo-grid">
       <view
-        wx:for="{{contact.photos}}"
+        wx:for="{{photoGallery}}"
         wx:key="index"
         class="photo-item"
-        data-index="{{index}}"
-        data-src="{{item}}"
+        data-photo-index="{{item.photoIndex}}"
+        data-is-avatar="{{item.isAvatar}}"
+        data-src="{{item.src}}"
         bindtap="previewPhoto"
         bindlongpress="longPressPhoto"
       >
-        <image src="{{item}}" mode="aspectFill" class="photo-img" />
+        <image src="{{item.src}}" mode="aspectFill" class="photo-img" />
+        <view wx:if="{{item.isAvatar}}" class="photo-badge">头像</view>
       </view>
       <view class="photo-add" bindtap="uploadPhotos">＋</view>
     </view>
@@ -101,25 +98,25 @@
     <view wx:if="{{parents.length}}" class="rel-section">
       <text class="rel-label">父母</text>
       <view class="chip-row">
-        <view wx:for="{{parents}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+        <view wx:for="{{parents}}" wx:key="_id" class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : ''}}" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
       </view>
     </view>
     <view wx:if="{{spouses.length}}" class="rel-section">
       <text class="rel-label">配偶</text>
       <view class="chip-row">
-        <view wx:for="{{spouses}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+        <view wx:for="{{spouses}}" wx:key="_id" class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : ''}}" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
       </view>
     </view>
     <view wx:if="{{siblings.length}}" class="rel-section">
       <text class="rel-label">兄弟姐妹</text>
       <view class="chip-row">
-        <view wx:for="{{siblings}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+        <view wx:for="{{siblings}}" wx:key="_id" class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : ''}}" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
       </view>
     </view>
     <view wx:if="{{descendants.length}}" class="rel-section">
       <text class="rel-label">后代</text>
       <view class="chip-row">
-        <view wx:for="{{descendants}}" wx:key="_id" class="chip" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
+        <view wx:for="{{descendants}}" wx:key="_id" class="chip {{item.gender === 'male' ? 'chip-male' : item.gender === 'female' ? 'chip-female' : ''}}" bindtap="goContact" data-id="{{item._id}}">{{item.name}}</view>
       </view>
     </view>
     <view class="rel-add" bindtap="openFamilyRelationPicker">＋ 添加家庭成员</view>
@@ -147,7 +144,7 @@
 </scroll-view>
 
 <view wx:if="{{optionPicker.show}}" class="bd-mask" bindtap="closeOptionPicker">
-  <view class="bd-sheet" bindtap="noop">
+  <view class="bd-sheet" catchtap>
     <view class="bd-header">
       <text class="bd-title">{{optionPicker.title}}</text>
       <text class="bd-subtitle">{{optionPicker.displayStr}}</text>
@@ -155,6 +152,7 @@
     <picker-view
       class="bd-picker"
       value="{{optionPicker.value || [0]}}"
+      immediate-change="{{true}}"
       bindchange="onOptionPickerChange"
       indicator-class="bd-indicator"
     >
@@ -165,6 +163,33 @@
     <view class="bd-actions">
       <view class="bd-cancel" bindtap="closeOptionPicker">取消</view>
       <view class="bd-confirm" bindtap="confirmOptionPicker">确定</view>
+    </view>
+  </view>
+</view>
+
+<view wx:if="{{multiOptionPicker.show}}" class="bd-mask" bindtap="closeMultiOptionPicker">
+  <view class="bd-sheet" catchtap>
+    <view class="bd-header">
+      <text class="bd-title">{{multiOptionPicker.title}}</text>
+      <text class="bd-subtitle">{{multiOptionPicker.displayStr || '可多选'}}</text>
+    </view>
+    <scroll-view scroll-y class="multi-sheet-list">
+      <view
+        wx:for="{{multiOptionPicker.options}}"
+        wx:key="value"
+        class="multi-sheet-item"
+        data-value="{{item.value}}"
+        bindtap="toggleMultiOption"
+      >
+        <text class="multi-sheet-label">{{item.label}}</text>
+        <view class="multi-sheet-check {{multiOptionPicker.selectedMap[item.value] ? 'is-active' : ''}}">
+          <text wx:if="{{multiOptionPicker.selectedMap[item.value]}}" class="multi-sheet-check-icon">✓</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="bd-actions">
+      <view class="bd-cancel" bindtap="closeMultiOptionPicker">取消</view>
+      <view class="bd-confirm" bindtap="confirmMultiOptionPicker">确定</view>
     </view>
   </view>
 </view>

@@ -23,10 +23,7 @@
       <view class="hi-name-row">
         <text class="hi-name {{form.name ? '' : 'hi-name-ph'}}">{{form.name || '未填写姓名'}}</text>
         <view class="focus-btn" bindtap="onFocusTap">
-          <text>关注</text>
-          <text class="focus-reminder" wx:if="{{form.follow_reminder_date}}">
-            {{getReminderLabel(form.follow_reminder_date)}}
-          </text>
+          <text>{{followReminderSelected ? '已关注' : '关注'}}</text>
         </view>
       </view>
       <text class="hi-rel" wx:if="{{form.relationship}}">{{form.relationship}}</text>
@@ -159,6 +156,7 @@
     <picker-view
       class="bd-picker"
       value="{{hometownPicker.value}}"
+      immediate-change="{{true}}"
       bindchange="onHometownPickerChange"
       indicator-class="bd-indicator"
     >
@@ -188,6 +186,7 @@
     <picker-view
       class="bd-picker"
       value="{{optionPicker.value}}"
+      immediate-change="{{true}}"
       bindchange="onOptionPickerChange"
       indicator-class="bd-indicator"
     >
@@ -202,6 +201,33 @@
   </view>
 </view>
 
+<view wx:if="{{multiOptionPicker.show}}" class="bd-mask" bindtap="closeMultiOptionPicker">
+  <view class="bd-sheet" catchtap>
+    <view class="bd-header">
+      <text class="bd-title">{{multiOptionPicker.title}}</text>
+      <text class="bd-subtitle">{{multiOptionPicker.displayStr || '可多选'}}</text>
+    </view>
+    <scroll-view scroll-y class="multi-sheet-list">
+      <view
+        wx:for="{{multiOptionPicker.options}}"
+        wx:key="value"
+        class="multi-sheet-item"
+        data-value="{{item.value}}"
+        bindtap="toggleMultiOption"
+      >
+        <text class="multi-sheet-label">{{item.label}}</text>
+        <view class="multi-sheet-check {{multiOptionPicker.selectedMap[item.value] ? 'is-active' : ''}}">
+          <text wx:if="{{multiOptionPicker.selectedMap[item.value]}}" class="multi-sheet-check-icon">✓</text>
+        </view>
+      </view>
+    </scroll-view>
+    <view class="bd-actions">
+      <view class="bd-cancel" bindtap="closeMultiOptionPicker">取消</view>
+      <view class="bd-confirm" bindtap="confirmMultiOptionPicker">确定</view>
+    </view>
+  </view>
+</view>
+
 <!-- 生日滚轮选择器（fixed 层，在 scroll-view 外） -->
 <view wx:if="{{bdPicker.show}}" class="bd-mask" bindtap="closeBirthdayPicker">
   <view class="bd-sheet" catchtap>
@@ -212,6 +238,7 @@
     <picker-view
       class="bd-picker"
       value="{{bdPicker.value}}"
+      immediate-change="{{true}}"
       bindchange="onBdPickerChange"
       indicator-class="bd-indicator"
     >

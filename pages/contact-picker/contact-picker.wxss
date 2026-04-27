@@ -25,9 +25,11 @@
 .search-input {
   flex: 1;
   min-width: 0;
+  height: 84rpx;
+  line-height: 84rpx;
   background: var(--color-bg);
   border-radius: 48rpx;
-  padding: 20rpx 32rpx;
+  padding: 0 32rpx;
   font-size: 30rpx;
   box-shadow: var(--shadow-card);
   box-sizing: border-box;

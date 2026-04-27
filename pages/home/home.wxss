@@ -7,6 +7,24 @@
   border-bottom: 1rpx solid var(--color-border);
 }
 .title { font-size: 48rpx; font-weight: 800; }
+.search-entry {
+  margin-top: 24rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  padding: 22rpx 28rpx;
+  background: var(--color-bg);
+  border-radius: 48rpx;
+  box-shadow: var(--shadow-card);
+}
+.search-entry-icon {
+  font-size: 28rpx;
+  color: var(--color-placeholder);
+}
+.search-entry-text {
+  font-size: 28rpx;
+  color: var(--color-placeholder);
+}
 
 .loading {
   display: flex; align-items: center; justify-content: center;

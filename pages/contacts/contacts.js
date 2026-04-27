@@ -1,5 +1,6 @@
 const { contacts } = require('../../utils/db')
 const { applyFamilyLink } = require('../../utils/family')
+const { buildContactAvatarState } = require('../../utils/contact-avatar')
 
 Page({
   data: {
@@ -29,7 +30,11 @@ Page({
   async loadContacts() {
     this.setData({ loading: true })
     const res = await contacts.list()
-    this.setData({ list: res.data || [], loading: false })
+    const list = (res.data || []).map(item => ({
+      ...item,
+      ...buildContactAvatarState(item)
+    }))
+    this.setData({ list, loading: false })
   },
 
   goCreate() {

@@ -29,7 +29,7 @@ npm test -- tests/utils/family.test.js
 涉及 picker、关系写入、数据归一化、地区联动等改动时，必须补回归测试。
 
 ## 提交与合并请求规范
-提交信息沿用现有风格：`feat(scope): ...`、`fix(scope): ...`、`style(scope): ...`、`docs: ...`、`chore(scope): ...`。`scope` 尽量具体，例如 `contact-edit`、`contact-detail`、`project`。
+提交信息沿用现有风格：`feat(scope): ...`、`fix(scope): ...`、`style(scope): ...`、`docs: ...`、`chore(scope): ...`。`scope` 尽量具体，例如 `contact-edit`、`contact-detail`、`project`。完成功能后，就提交代码，并进行推送
 
 Pull Request 建议包含：
 - 变更摘要，说明用户可见行为

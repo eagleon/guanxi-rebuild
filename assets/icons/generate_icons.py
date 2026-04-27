@@ -74,11 +74,21 @@ def draw_search(color):
     d.line([(33,33),(47,47)], fill=c, width=5)
     return img
 
+def draw_me(color):
+    img = make_image()
+    d = ImageDraw.Draw(img)
+    c = hex_to_rgba(color)
+    d.ellipse([16,8,38,30], fill=c)
+    d.rounded_rectangle([10,28,44,50], radius=12, fill=c)
+    d.ellipse([20,34,34,50], fill=(0, 0, 0, 0))
+    return img
+
 icons = {
     'home': draw_home,
     'contacts': draw_contacts,
     'graph': draw_graph,
     'search': draw_search,
+    'me': draw_me,
 }
 
 for name, fn in icons.items():
@@ -94,4 +104,4 @@ for name, fn in icons.items():
     img.save(path, 'PNG')
     print(f'Created {path}')
 
-print('Done! All 8 icons created.')
+print('Done! Icons created.')

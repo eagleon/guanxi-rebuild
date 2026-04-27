@@ -36,6 +36,10 @@
 }
 .avatar.male { background: var(--color-male-bg); color: var(--color-male); }
 .avatar.female { background: var(--color-female-bg); color: var(--color-female); }
+.avatar.tone-1 { background: #efe6d7; color: #7a5f40; }
+.avatar.tone-2 { background: #e5edf3; color: #476278; }
+.avatar.tone-3 { background: #ebe5f1; color: #65537d; }
+.avatar.tone-4 { background: #f2e6e0; color: #8a5a4b; }
 .avatar image { width: 100%; height: 100%; }
 
 .info { flex: 1; margin-left: 24rpx; }

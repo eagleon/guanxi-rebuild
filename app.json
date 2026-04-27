@@ -4,6 +4,8 @@
     "pages/contacts/contacts",
     "pages/graph/graph",
     "pages/search/search",
+    "pages/me/me",
+    "pages/settings/settings",
     "pages/contact-detail/contact-detail",
     "pages/contact-picker/contact-picker",
     "pages/contact-edit/contact-edit",
@@ -40,10 +42,10 @@
         "selectedIconPath": "assets/icons/graph-active.png"
       },
       {
-        "pagePath": "pages/search/search",
-        "text": "搜索",
-        "iconPath": "assets/icons/search.png",
-        "selectedIconPath": "assets/icons/search-active.png"
+        "pagePath": "pages/me/me",
+        "text": "我的",
+        "iconPath": "assets/icons/me.png",
+        "selectedIconPath": "assets/icons/me-active.png"
       }
     ]
   },

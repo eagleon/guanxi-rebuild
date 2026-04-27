@@ -2,6 +2,10 @@
 <scroll-view scroll-y class="page">
   <view class="header">
     <text class="title">关系</text>
+    <view class="search-entry" bindtap="goSearch">
+      <text class="search-entry-icon">⌕</text>
+      <text class="search-entry-text">搜索联系人、标签、备注…</text>
+    </view>
   </view>
 
   <view wx:if="{{loading}}" class="loading">加载中…</view>

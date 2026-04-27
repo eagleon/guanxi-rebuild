@@ -1,0 +1,39 @@
+.page { min-height: 100vh; background: var(--color-bg); padding-bottom: 48rpx; }
+
+.hero {
+  padding: 64rpx var(--spacing-page) 28rpx;
+}
+.title {
+  display: block;
+  font-size: 48rpx;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+.subtitle {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: var(--color-secondary);
+}
+
+.group-card {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  margin: 0 var(--spacing-page);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28rpx 24rpx;
+}
+.cell-label {
+  font-size: 30rpx;
+  color: var(--color-primary);
+}
+.cell-arrow {
+  font-size: 34rpx;
+  color: var(--color-placeholder);
+}

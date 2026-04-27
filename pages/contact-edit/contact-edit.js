@@ -1,7 +1,19 @@
 // pages/contact-edit/contact-edit.js
 const { contacts } = require('../../utils/db')
-const { formatFuzzyDate } = require('../../utils/date')
-const { DEFAULT_FOLLOW_REMINDERS, getFollowReminderLabel } = require('../../utils/follow-reminder')
+const {
+  formatFuzzyDate,
+  getLunarMonthLabels,
+  getLunarDayLabels,
+  convertPickerDate
+} = require('../../utils/date')
+const {
+  DEFAULT_FOLLOW_REMINDERS,
+  normalizeFollowReminderOptions,
+  normalizeFollowReminderValues,
+  buildFollowReminderSelectionState,
+  hasFollowReminderSelection,
+  serializeFollowReminderPayload
+} = require('../../utils/follow-reminder')
 const {
   buildHometownDisplay,
   buildHometownPickerState,
@@ -23,6 +35,10 @@ const GENDER_OPTIONS = [
   { label: '女', value: 'female' }
 ]
 
+function createDefaultMultiOptionPicker() {
+  return { show: false, title: '', options: [], selectedValues: [], selectedMap: {}, displayStr: '' }
+}
+
 Page({
   data: {
     isEdit: false,
@@ -40,6 +56,7 @@ Page({
       education: [],
       birthday: { date: '', isLunar: false },
       follow_reminder_date: '',
+      follow_reminder_dates: [],
       birth_order: null
     },
     tagInput: '',
@@ -58,6 +75,9 @@ Page({
     bdMonthList: ['01月','02月','03月','04月','05月','06月','07月','08月','09月','10月','11月','12月'],
     bdDayList: [],
     followReminderOptions: [],
+    followReminderDisplay: '',
+    followReminderSelected: false,
+    multiOptionPicker: createDefaultMultiOptionPicker(),
     followReminderLoading: false
   },
 
@@ -74,6 +94,8 @@ Page({
         const c = res.data
         const bd = c.birthday || { date: '', isLunar: false }
         this.setData({
+          followReminderDisplay: buildFollowReminderSelectionState(this.data.followReminderOptions, c).displayStr,
+          followReminderSelected: hasFollowReminderSelection(c),
           form: {
             name: c.name || '',
             nickname: c.nickname || '',
@@ -87,6 +109,7 @@ Page({
             education: normalizeEducationList(c.education),
             birthday: bd,
             follow_reminder_date: c.follow_reminder_date || '',
+            follow_reminder_dates: normalizeFollowReminderValues(c),
             birth_order: c.birth_order || null
           },
           avatar: c.avatar || '',
@@ -100,7 +123,11 @@ Page({
         wx.navigateBack()
       }
     } else {
-      this.setData({ hometownPicker: { ...buildHometownPickerState(''), show: false } })
+      this.setData({
+        hometownPicker: { ...buildHometownPickerState(''), show: false },
+        followReminderDisplay: '',
+        followReminderSelected: false
+      })
       wx.setNavigationBarTitle({ title: '新建联系人' })
     }
   },
@@ -110,11 +137,15 @@ Page({
   },
 
   loadFollowReminderOptions() {
-    let opts = wx.getStorageSync('followReminderDates')
-    if (!Array.isArray(opts) || !opts.length) {
-      opts = DEFAULT_FOLLOW_REMINDERS
-    }
-    this.setData({ followReminderOptions: opts })
+    const stored = wx.getStorageSync('followReminderDates')
+    const followReminderOptions = normalizeFollowReminderOptions(
+      Array.isArray(stored) && stored.length ? stored : DEFAULT_FOLLOW_REMINDERS
+    )
+    this.setData({
+      followReminderOptions,
+      followReminderDisplay: buildFollowReminderSelectionState(followReminderOptions, this.data.form.follow_reminder_dates).displayStr,
+      followReminderSelected: hasFollowReminderSelection(this.data.form.follow_reminder_dates)
+    })
   },
 
   onInput(e) {
@@ -237,14 +268,6 @@ Page({
       return
     }
 
-    if (optionPicker.target === 'focus') {
-      this.setData({
-        'form.follow_reminder_date': picked.value,
-        'optionPicker.show': false
-      })
-      return
-    }
-
     if (optionPicker.target === 'education_degree') {
       const { index } = optionPicker.meta
       this.setData({
@@ -356,6 +379,18 @@ Page({
     return list
   },
 
+  _buildMonthList(isLunar) {
+    if (isLunar) return getLunarMonthLabels()
+    return ['01月','02月','03月','04月','05月','06月','07月','08月','09月','10月','11月','12月']
+  },
+
+  _buildPickerLists(isLunar) {
+    return {
+      bdMonthList: this._buildMonthList(isLunar),
+      bdDayList: isLunar ? getLunarDayLabels() : this._buildDayList()
+    }
+  },
+
   _bdDisplayStr(hasYear, value, yearList, monthList, dayList) {
     const y = hasYear ? (yearList[value[0]] || '') : ''
     const m = hasYear ? (monthList[value[1]] || '') : (monthList[value[0]] || '')
@@ -365,9 +400,8 @@ Page({
 
   openBirthdayPicker() {
     const bdYearList = this._buildYearList()
-    const bdDayList = this._buildDayList()
-    const { bdMonthList } = this.data
     const bd = this.data.form.birthday || { date: '', isLunar: false }
+    const { bdMonthList, bdDayList } = this._buildPickerLists(!!bd.isLunar)
 
     let monthIdx = 3, dayIdx = 0, yearIdx = bdYearList.length - 1, hasYear = false
     if (bd.date) {
@@ -401,7 +435,42 @@ Page({
   },
 
   onBdLunarChange(e) {
-    this.setData({ 'bdPicker.isLunar': e.detail.value })
+    const targetIsLunar = e.detail.value
+    const { bdPicker, bdYearList } = this.data
+    const oldValue = bdPicker.value || []
+    const hasYear = bdPicker.hasYear
+    const currentYear = new Date().getFullYear()
+    let year = hasYear ? parseInt(bdYearList[oldValue[0]], 10) : 0
+    let month = hasYear ? oldValue[1] + 1 : oldValue[0] + 1
+    let day = hasYear ? oldValue[2] + 1 : oldValue[1] + 1
+
+    const converted = convertPickerDate({
+      year,
+      month,
+      day,
+      isLunar: !!bdPicker.isLunar,
+      targetIsLunar,
+      fallbackYear: currentYear
+    })
+    if (hasYear) year = converted.year
+    month = converted.month
+    day = converted.day
+
+    const { bdMonthList, bdDayList } = this._buildPickerLists(targetIsLunar)
+    const safeMonth = Math.min(Math.max(month, 1), bdMonthList.length)
+    const safeDay = Math.min(Math.max(day, 1), bdDayList.length)
+    const value = hasYear
+      ? [Math.max(0, year - 1900), safeMonth - 1, safeDay - 1]
+      : [safeMonth - 1, safeDay - 1]
+    const displayStr = this._bdDisplayStr(hasYear, value, bdYearList, bdMonthList, bdDayList)
+
+    this.setData({
+      bdMonthList,
+      bdDayList,
+      'bdPicker.isLunar': targetIsLunar,
+      'bdPicker.value': value,
+      'bdPicker.displayStr': displayStr
+    })
   },
 
   onBdHasYearChange(e) {
@@ -439,17 +508,52 @@ Page({
 
   async onFocusTap() {
     const options = this.data.followReminderOptions || []
+    const selectionState = buildFollowReminderSelectionState(options, this.data.form.follow_reminder_dates)
     if (!options.length) return
-    this.openOptionPicker({
-      title: '选择关注提醒',
-      options,
-      selectedValue: this.data.form.follow_reminder_date,
-      target: 'focus'
+    this.setData({
+      multiOptionPicker: {
+        show: true,
+        title: '选择关注提醒',
+        options,
+        selectedValues: selectionState.selectedValues,
+        selectedMap: selectionState.selectedMap,
+        displayStr: selectionState.displayStr
+      }
     })
   },
 
-  getReminderLabel(value) {
-    return getFollowReminderLabel(this.data.followReminderOptions || [], value)
+  closeMultiOptionPicker() {
+    this.setData({ multiOptionPicker: createDefaultMultiOptionPicker() })
+  },
+
+  toggleMultiOption(e) {
+    const { value } = e.currentTarget.dataset
+    const selectedValues = [...(this.data.multiOptionPicker.selectedValues || [])]
+    const idx = selectedValues.indexOf(value)
+    if (idx >= 0) {
+      selectedValues.splice(idx, 1)
+    } else {
+      selectedValues.push(value)
+    }
+    const selectionState = buildFollowReminderSelectionState(this.data.followReminderOptions, selectedValues)
+    this.setData({
+      'multiOptionPicker.selectedValues': selectionState.selectedValues,
+      'multiOptionPicker.selectedMap': selectionState.selectedMap,
+      'multiOptionPicker.displayStr': selectionState.displayStr
+    })
+  },
+
+  confirmMultiOptionPicker() {
+    const selectedValues = normalizeFollowReminderValues(this.data.multiOptionPicker.selectedValues)
+    const payload = serializeFollowReminderPayload(selectedValues)
+    const selectionState = buildFollowReminderSelectionState(this.data.followReminderOptions, payload.follow_reminder_dates)
+    this.setData({
+      'form.follow_reminder_dates': payload.follow_reminder_dates,
+      'form.follow_reminder_date': payload.follow_reminder_date,
+      followReminderDisplay: selectionState.displayStr,
+      followReminderSelected: hasFollowReminderSelection(payload.follow_reminder_dates),
+      multiOptionPicker: createDefaultMultiOptionPicker()
+    })
   },
 
   chooseAvatar() {
@@ -496,7 +600,7 @@ Page({
       const payload = {
         ...form,
         education: buildEducationPayload(form.education),
-        follow_reminder_date: form.follow_reminder_date,
+        ...serializeFollowReminderPayload(form.follow_reminder_dates),
         avatar: this.data.avatar
       }
       delete payload.important_dates
